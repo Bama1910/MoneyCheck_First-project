@@ -1,30 +1,62 @@
 import 'package:flutter/material.dart';
 
-/// Palet warna bernuansa kertas/notebook yang hangat.
+/// Palet modern perpaduan MyBCA (biru) dan Jenius (cyan/toska).
 ///
-/// Fokus aplikasi adalah mencatat uang masuk & keluar bulanan, jadi tampilan
-/// dibuat tenang (krem + hijau tua) alih-alih gradasi biru ala bank digital.
+/// Latar sangat terang (#F4F7FA) membuat kartu putih terlihat lebih kontras,
+/// sementara aksen biru-toska dipakai pada saldo dan tombol aksi utama.
+/// Indikator kategori tetap memakai warna masing-masing agar rapi.
 class AppColors {
-  static const primary = Color(0xFF2D6A4F);
-  static const primaryLight = Color(0xFF40916C);
-  static const primaryTint = Color(0xFFE7F2EC);
-  static const accent = Color(0xFFE9B949);
-  static const accentTint = Color(0xFFFDF4DC);
-  static const bg = Color(0xFFF7F5F0);
-  static const income = Color(0xFF2D9C6B);
-  static const expense = Color(0xFFD95D39);
-  static const textPrimary = Color(0xFF1F2A24);
-  static const textSecondary = Color(0xFF6B7A72);
-  static const border = Color(0xFFE8E3D9);
+  static const primary = Color(0xFF0060AF);
+  static const primaryLight = Color(0xFF00A8E8);
+  static const primaryTint = Color(0xFFE4F3FC);
+  static const accent = Color(0xFF00A8E8);
+  static const accentTint = Color(0xFFE0F7FD);
+  static const bg = Color(0xFFF4F7FA);
+  static const income = Color(0xFF12A594);
+  static const expense = Color(0xFFE15759);
+  static const textPrimary = Color(0xFF102A43);
+  static const textSecondary = Color(0xFF627D98);
+  static const border = Color(0xFFDEE7EF);
+
+  /// Gradasi lembut untuk kartu Sisa Saldo dan tombol aksi utama.
+  static const gradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [primary, primaryLight],
+  );
+
+  static const gradientSoft = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0A6FC4), Color(0xFF16B8E8)],
+  );
 }
 
+/// Bayangan tipis & elegan (subtle shadow) di atas latar terang.
 const List<BoxShadow> cardShadow = [
   BoxShadow(
-    color: Color(0x0A1F2A24),
-    blurRadius: 20,
+    color: Color(0x12102743),
+    blurRadius: 18,
+    spreadRadius: 0,
     offset: Offset(0, 6),
   ),
 ];
+
+/// Bayangan lebih dalam khusus kartu gradasi.
+const List<BoxShadow> elevatedShadow = [
+  BoxShadow(
+    color: Color(0x260060AF),
+    blurRadius: 22,
+    spreadRadius: -4,
+    offset: Offset(0, 10),
+  ),
+];
+
+/// Durasi mikro (<150ms) untuk tekanan tombol, sheet, dan transisi halus.
+const Duration microDuration = Duration(milliseconds: 120);
+
+/// Gerak halus untuk konten yang masuk (sheet/notifikasi).
+const Curve microCurve = Curves.easeOutCubic;
 
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
@@ -32,7 +64,7 @@ ThemeData buildAppTheme() {
     brightness: Brightness.light,
   ).copyWith(
     primary: AppColors.primary,
-    secondary: AppColors.accent,
+    secondary: AppColors.primaryLight,
     surface: Colors.white,
   );
 
@@ -52,7 +84,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: BorderRadius.all(Radius.circular(28)),
       ),
     ),
     appBarTheme: const AppBarTheme(
@@ -72,15 +104,15 @@ ThemeData buildAppTheme() {
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
       labelStyle: const TextStyle(color: AppColors.textSecondary),
@@ -90,7 +122,7 @@ ThemeData buildAppTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
@@ -99,14 +131,14 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.textPrimary,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       contentTextStyle: const TextStyle(color: Colors.white),
     ),
     navigationBarTheme: NavigationBarThemeData(

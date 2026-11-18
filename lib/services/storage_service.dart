@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/pocket.dart';
 import '../models/spending_limits.dart';
 import '../models/transaction.dart';
 
@@ -19,6 +20,7 @@ class StorageService {
   static const _limitKey = 'spending_limits';
   static const _userNameKey = 'user_name';
   static const _profileImageKey = 'profile_image';
+  static const _pocketKey = 'pocket_balances';
 
   Future<List<Transaction>> loadTransactions() async {
     final prefs = await SharedPreferences.getInstance();
@@ -169,11 +171,56 @@ class StorageService {
     await prefs.setString(_profileImageKey, base64Encode(bytes));
   }
 
-  /// Membersihkan sisa data versi lama (fitur kantong/tabungan).
-  Future<void> clearLegacyData() async {
+  /// Memuat kantong/tabungan.
+  ///
+  /// Data lama berupa `Map<String, double>` (nama -> saldo) otomatis
+  /// dimigrasikan ke daftar [Pocket] agar tidak hilang. Jika belum ada data,
+  /// dikembalikan dua pocket bawaan.
+  Future<List<Pocket>> loadPockets() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.containsKey('pocket_balances')) {
-      await prefs.remove('pocket_balances');
+    final raw = prefs.getString(_pocketKey);
+    if (raw == null || raw.isEmpty) return List<Pocket>.from(defaultPockets);
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        final items = decoded
+            .whereType<Map<String, dynamic>>()
+            .map(Pocket.fromJson)
+            .toList();
+        return items.isEmpty ? List<Pocket>.from(defaultPockets) : items;
+      }
+      if (decoded is Map) {
+        // Migrasi format lama: { 'Dana Darurat': 250000.0, ... }
+        final migrated = <Pocket>[];
+        var index = 0;
+        for (final entry in decoded.entries) {
+          migrated.add(
+            Pocket(
+              id: 'pocket_${entry.key}',
+              name: entry.key.toString(),
+              icon: defaultPockets[index % defaultPockets.length].icon,
+              color: AppPocketColors.palette[index % AppPocketColors.palette.length],
+              balance: (entry.value as num).toDouble(),
+            ),
+          );
+          index++;
+        }
+        if (migrated.isEmpty) return List<Pocket>.from(defaultPockets);
+        await savePockets(migrated);
+        return migrated;
+      }
+    } on FormatException {
+      return List<Pocket>.from(defaultPockets);
     }
+    return List<Pocket>.from(defaultPockets);
+  }
+
+  Future<void> savePockets(List<Pocket> pockets) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _pocketKey,
+      jsonEncode(pockets.map((p) => p.toJson()).toList()),
+    );
   }
 }

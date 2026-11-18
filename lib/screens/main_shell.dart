@@ -7,12 +7,14 @@ import '../l10n/translated_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../models/pocket.dart';
 import '../models/spending_limits.dart';
 import '../models/transaction.dart';
 import '../models/transaction_receipt.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/transaction_toast.dart';
+import '../widgets/receipt_sheet.dart';
+import '../widgets/transfer_sheet.dart';
 import 'add_transaction_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
@@ -32,6 +34,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   List<Transaction> _transactions = [];
   Map<String, double> _adjustments = {};
+  List<Pocket> _pockets = List<Pocket>.from(defaultPockets);
   SpendingLimits _limits = SpendingLimits();
   String _userName = 'Pengguna';
   Uint8List? _profileImage;
@@ -117,12 +120,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _storage.loadLimits(),
       _storage.loadUserName(),
       _storage.loadProfileImage(),
+      _storage.loadPockets(),
     ]);
     var items = results[0] as List<Transaction>;
     final adjustments = results[1] as Map<String, double>;
     final limits = results[2] as SpendingLimits;
     final savedName = results[3] as String?;
     final profileImage = results[4] as Uint8List?;
+    final pockets = results[5] as List<Pocket>;
     // Saldo awal versi lama dipindahkan menjadi catatan pemasukan supaya
     // saldo bulanan hanya berasal dari uang yang dicatat pengguna.
     items = await _storage.migrateLegacyBudgets(items);
@@ -135,9 +140,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           ? 'Pengguna'
           : savedName;
       _profileImage = profileImage;
+      _pockets = pockets;
       _loading = false;
     });
-    await _storage.clearLegacyData();
   }
 
   List<Transaction> get _monthTransactions => _transactions
@@ -328,7 +333,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final note = (result.note != null && result.note!.trim().isNotEmpty)
         ? '${result.title} • ${result.note}'
         : result.title;
-    showTransactionToast(
+    await showReceiptSheet(
       context,
       TransactionReceipt(
         reference: TransactionReceipt.generateReference(),
@@ -338,6 +343,66 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         source: result.isIncome ? result.category : 'Saldo Bulanan',
         destination: result.isIncome ? 'Saldo Bulanan' : result.category,
         note: note,
+      ),
+    );
+  }
+
+  /// Membuka bottom-sheet pindah saldo dan langsung menerapkan perubahannya.
+  ///
+  /// Saldo pocket disimpan terpisah; agar Sisa Saldo bulanan langsung
+  /// bertambah/berkurang, selisihnya dicatat sebagai koreksi (bukan transaksi
+  /// pengeluaran/pemasukan), sehingga Riwayat & Statistik tidak berubah.
+  Future<void> _openTransfer() async {
+    final result = await showModalBottomSheet<TransferResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: const Color(0x80102743),
+      builder: (_) => TransferSheet(
+        balance: _balance,
+        pockets: _pockets,
+        currency: _currency,
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    final pocket = result.pocket;
+    final deltaBalance = result.toPocket ? -result.amount : result.amount;
+    final deltaPocket = result.toPocket ? result.amount : -result.amount;
+    final key = _monthKey(_month);
+
+    setState(() {
+      _adjustments = {
+        ..._adjustments,
+        key: (_adjustments[key] ?? 0) + deltaBalance,
+      };
+      _pockets = _pockets
+          .map(
+            (p) => p.id == pocket.id
+                ? p.copyWith(balance: p.balance + deltaPocket)
+                : p,
+          )
+          .toList();
+    });
+    await Future.wait([
+      _storage.saveAdjustments(_adjustments),
+      _storage.savePockets(_pockets),
+    ]);
+    if (!mounted) return;
+
+    await showReceiptSheet(
+      context,
+      TransactionReceipt(
+        reference: TransactionReceipt.generateReference(),
+        type: result.toPocket ? 'Pindah ke Tabungan' : 'Tarik dari Tabungan',
+        amount: result.amount,
+        dateTime: DateTime.now(),
+        source: result.toPocket ? 'Sisa Saldo' : pocket.name,
+        destination: result.toPocket ? pocket.name : 'Sisa Saldo',
+        note: 'Sisa saldo kini ${_currency.format(_balance)} • '
+            '${pocket.name} ${_currency.format(
+              _pockets.firstWhere((p) => p.id == pocket.id).balance,
+            )}',
       ),
     );
   }
@@ -386,9 +451,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _limits = SpendingLimits();
       _userName = 'Pengguna';
       _profileImage = null;
+      _pockets = List<Pocket>.from(defaultPockets);
       _selectedDate = DateUtils.dateOnly(DateTime.now());
     });
     await _persist();
+    await _storage.savePockets(_pockets);
     await _storage.saveAdjustments(_adjustments);
     await _storage.saveLimits(_limits);
     await _storage.saveUserName(_userName);
@@ -433,6 +500,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             showWeekly: _isCurrentMonth,
             limits: _limits,
             onUpdateLimits: _updateLimits,
+            pockets: _pockets,
+            onTransfer: _openTransfer,
           ),
           HistoryScreen(transactions: _transactions, onRefresh: _load),
           StatisticsScreen(

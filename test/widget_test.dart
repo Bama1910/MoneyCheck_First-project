@@ -143,18 +143,15 @@ void main() {
 
     expect(find.text('Pengeluaran Dicatat'), findsOneWidget);
     expect(find.text('Rp 850.000'), findsWidgets);
-    expect(find.text('-Rp 150.000'), findsWidgets);
-    expect(find.text('Makan siang'), findsWidgets);
 
-    await tester.tap(find.text('Lihat Detail'));
-    await tester.pumpAndSettle();
-
+    // Struk digital langsung muncul sebagai pop-up modal (e-wallet style).
     expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
-    expect(find.text('Berhasil Dicatat'), findsOneWidget);
-    expect(find.text('ID Referensi'), findsOneWidget);
+    expect(find.text('Berhasil'), findsOneWidget);
+    expect(find.text('ID Transaksi'), findsOneWidget);
     expect(find.textContaining('TRX-'), findsOneWidget);
     expect(find.text('Saldo Bulanan'), findsWidgets);
     expect(find.text('Makan'), findsWidgets);
+    expect(find.textContaining('WIB'), findsOneWidget);
     final todayLabel = DateFormat(
       'EEEE, d MMMM yyyy',
       'id_ID',
@@ -212,6 +209,9 @@ void main() {
     expect(find.text('Pengeluaran Diubah'), findsOneWidget);
     expect(find.text('Makan malam'), findsWidgets);
     expect(find.text('Rp 750.000'), findsWidgets);
+
+    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('transactions') ?? '';
@@ -298,6 +298,85 @@ void main() {
     expect(find.text('Pemasukan Dicatat'), findsOneWidget);
     expect(find.text('Rp 1.200.000'), findsWidgets);
     expect(find.text('+Rp 200.000'), findsWidgets);
+
+    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Beranda menampilkan Tabungan dan tombol Pindahkan Saldo', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'transactions': jsonEncode([
+        _tx(
+          id: 'seed-income',
+          title: 'Uang bulanan',
+          amount: 1000000,
+          isIncome: true,
+          category: 'Gaji',
+        ),
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tabungan / Pockets'), findsOneWidget);
+    expect(find.byKey(Key('pockets_scroll')), findsOneWidget);
+    expect(find.text('Dana Darurat'), findsOneWidget);
+    expect(find.text('Tabungan Utama'), findsOneWidget);
+    expect(find.byKey(Key('transfer_balance_button')), findsOneWidget);
+  });
+
+  testWidgets('Pindahkan saldo memperbarui saldo dan menampilkan struk', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'transactions': jsonEncode([
+        _tx(
+          id: 'seed-income',
+          title: 'Uang bulanan',
+          amount: 1000000,
+          isIncome: true,
+          category: 'Gaji',
+        ),
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(Key('transfer_balance_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('transfer_sheet')), findsOneWidget);
+    await tester.enterText(find.byKey(Key('transfer_amount_field')), '250000');
+    await tester.pumpAndSettle();
+
+    // Pratinjau real-time: saldo berkurang, tabungan bertambah.
+    expect(find.text('Rp 750.000'), findsWidgets);
+    await tester.tap(find.byKey(Key('confirm_transfer_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
+    expect(find.text('Pindah ke Tabungan'), findsOneWidget);
+    expect(find.textContaining('TRX-'), findsOneWidget);
+    expect(find.textContaining('WIB'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rp 750.000'), findsWidgets);
+    expect(find.text('Rp 250.000'), findsWidgets);
+
+    final prefs = await SharedPreferences.getInstance();
+    final pockets = prefs.getString('pocket_balances') ?? '';
+    expect(pockets, contains('Dana Darurat'));
+    expect(pockets, contains('250000.0'));
+    final adjustments = prefs.getString('balance_adjustments') ?? '';
+    expect(adjustments, contains('-250000'));
   });
 
   testWidgets('Statistik menampilkan rincian pengeluaran per kategori', (
@@ -344,7 +423,7 @@ void main() {
     expect(find.text('Rp 100.000'), findsWidgets);
   });
 
-  testWidgets('Notifikasi transaksi hilang otomatis setelah 8 detik', (
+  testWidgets('Struk transaksi muncul langsung dan bisa ditutup', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -367,20 +446,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(Key('amount_field')), '10000');
-    await tester.enterText(find.byKey(Key('title_field')), 'Uji toast');
+    await tester.enterText(find.byKey(Key('title_field')), 'Uji struk');
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(Key('transaction_toast')), findsOneWidget);
+    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
+    expect(find.text('Uji struk'), findsWidgets);
 
-    await tester.pump(Duration(seconds: 5));
-    expect(find.byKey(Key('transaction_toast')), findsOneWidget);
-
-    await tester.pump(Duration(seconds: 4));
+    await tester.tap(find.byKey(Key('receipt_close_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(Key('transaction_toast')), findsNothing);
+    expect(find.byKey(Key('receipt_sheet')), findsNothing);
   });
 
   testWidgets('Koreksi sisa saldo menyesuaikan tanpa mengubah transaksi', (
@@ -426,9 +503,17 @@ void main() {
 
     expect(find.text('Rp 500.000'), findsWidgets);
     expect(find.textContaining('Sisa saldo dikoreksi'), findsOneWidget);
+    expect(find.text('Koreksi saldo: -Rp 600.000'), findsOneWidget);
+
+    // Konten transaksi berada lebih rendah setelah section Tabungan ditambahkan.
+    await tester.scrollUntilVisible(
+      find.text('Daftar Pemasukan'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Gaji'), findsWidgets);
     expect(find.text('Makan siang'), findsWidgets);
-    expect(find.text('Koreksi saldo: -Rp 600.000'), findsOneWidget);
 
     final prefs = await SharedPreferences.getInstance();
     final adjustments = prefs.getString('balance_adjustments') ?? '';

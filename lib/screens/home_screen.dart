@@ -5,6 +5,7 @@ import '../utils/date_formats.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../models/pocket.dart';
 import '../models/spending_limits.dart';
 import '../models/transaction.dart';
 import '../models/transaction_category.dart';
@@ -43,6 +44,8 @@ class HomeScreen extends StatefulWidget {
   final bool showWeekly;
   final SpendingLimits limits;
   final Future<void> Function(SpendingLimits limits) onUpdateLimits;
+  final List<Pocket> pockets;
+  final VoidCallback onTransfer;
 
   const HomeScreen({
     super.key,
@@ -69,6 +72,8 @@ class HomeScreen extends StatefulWidget {
     required this.showWeekly,
     required this.limits,
     required this.onUpdateLimits,
+    required this.pockets,
+    required this.onTransfer,
   });
 
   @override
@@ -159,6 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (limits == null) return;
     await widget.onUpdateLimits(limits);
   }
+
+  /// Membuka sheet pindah saldo lalu meneruskan hasil ke shell.
+  void _openTransfer() => widget.onTransfer();
 
   Future<bool> _confirmDelete(Transaction tx) async {
     final result = await showDialog<bool>(
@@ -271,7 +279,11 @@ class _HomeScreenState extends State<HomeScreen> {
             onRefresh: widget.onRefresh,
             color: AppColors.primary,
             child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
+              // Selalu scrollable untuk RefreshIndicator, dengan parent
+              // clamping agar scroll 120Hz terasa stabil tanpa overscroll.
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: ClampingScrollPhysics(),
+              ),
               slivers: [
                 SliverToBoxAdapter(
                   child: _TopBar(
@@ -310,6 +322,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: _ActionRow(
                     onAddExpense: widget.onAddExpense,
                     onAddIncome: widget.onAddIncome,
+                    onTransfer: _openTransfer,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: _PocketsSection(
+                    pockets: widget.pockets,
+                    currency: _currency,
+                    onTransfer: _openTransfer,
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -541,173 +561,186 @@ class _BalanceCard extends StatelessWidget {
         ? 'Disesuaikan lewat edit saldo'
         : 'Catat pemasukan untuk memulai';
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-        boxShadow: cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
+    return RepaintBoundary(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+        decoration: BoxDecoration(
+          gradient: AppColors.gradient,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: elevatedShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.account_balance_wallet_rounded,
+                  size: 16,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 6),
+                TText(
+                  'Sisa Saldo',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  key: const Key('edit_balance_button'),
+                  onPressed: onEditBalance,
+                  icon: const Icon(Icons.edit_outlined, size: 17),
+                  color: Colors.white,
+                  tooltip: 'Edit sisa saldo',
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.16),
+                    minimumSize: const Size(30, 30),
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                GestureDetector(
+                  onTap: onToggleHide,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      hideBalance
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      color: Colors.white.withValues(alpha: 0.85),
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            GestureDetector(
+              onTap: onEditBalance,
+              behavior: HitTestBehavior.opaque,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: TText(
+                    hideBalance ? '••••••' : currency.format(balance),
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            TText(
+              info,
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+            ),
+            if (adjustment != 0) ...[
+              const SizedBox(height: 2),
               TText(
-                'Sisa Saldo',
+                'Koreksi saldo: ${currency.format(adjustment)}',
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                key: const Key('edit_balance_button'),
-                onPressed: onEditBalance,
-                icon: const Icon(Icons.edit_outlined, size: 17),
-                color: AppColors.primary,
-                tooltip: 'Edit sisa saldo',
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primaryTint,
-                  minimumSize: const Size(30, 30),
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              GestureDetector(
-                onTap: onToggleHide,
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    hideBalance
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                    color: AppColors.textSecondary,
-                    size: 18,
-                  ),
+                  fontSize: 11.5,
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 2),
-          GestureDetector(
-            onTap: onEditBalance,
-            behavior: HitTestBehavior.opaque,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: TText(
-                  hideBalance ? '••••••' : currency.format(balance),
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w700,
-                    color: over ? AppColors.expense : AppColors.textPrimary,
-                  ),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: used,
+                minHeight: 8,
+                backgroundColor: Colors.white.withValues(alpha: 0.22),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  over ? const Color(0xFFFFC9C9) : Colors.white,
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 4),
-          TText(
-            info,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                TText(
+                  'Terpakai ${(used * 100).round()}%',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+                const Spacer(),
+                if (over)
+                  TText(
+                    'Lewat ${currency.format(-balance)}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFFD9D9),
+                    ),
+                  ),
+              ],
             ),
-          ),
-          if (adjustment != 0) ...[
-            const SizedBox(height: 2),
-            TText(
-              'Koreksi saldo: ${currency.format(adjustment)}',
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
+            const SizedBox(height: 14),
+            Container(height: 1, color: Colors.white.withValues(alpha: 0.2)),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _MiniStat(
+                    color: const Color(0xFFB9F2E6),
+                    label: 'Uang Masuk',
+                    value: hideBalance ? '••••' : currency.format(income),
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  height: 32,
+                  color: Colors.white.withValues(alpha: 0.2),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _MiniStat(
+                    color: const Color(0xFFFFC9C9),
+                    label: 'Uang Keluar',
+                    value: hideBalance ? '••••' : currency.format(expense),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const Key('set_balance_button'),
+                onPressed: onEditBalance,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: TText('Edit Sisa Saldo'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+                  minimumSize: const Size.fromHeight(46),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
               ),
             ),
           ],
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: used,
-              minHeight: 8,
-              backgroundColor: AppColors.primaryTint,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                over ? AppColors.expense : AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              TText(
-                'Terpakai ${(used * 100).round()}%',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const Spacer(),
-              if (over)
-                TText(
-                  'Lewat ${currency.format(-balance)}',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.expense,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Container(height: 1, color: AppColors.border),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniStat(
-                  color: AppColors.income,
-                  label: 'Uang Masuk',
-                  value: hideBalance ? '••••' : currency.format(income),
-                ),
-              ),
-              Container(width: 1, height: 32, color: AppColors.border),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _MiniStat(
-                  color: AppColors.expense,
-                  label: 'Uang Keluar',
-                  value: hideBalance ? '••••' : currency.format(expense),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const Key('set_balance_button'),
-              onPressed: onEditBalance,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: TText('Edit Sisa Saldo'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(46),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -769,8 +802,13 @@ class _MiniStat extends StatelessWidget {
 class _ActionRow extends StatelessWidget {
   final VoidCallback onAddExpense;
   final VoidCallback onAddIncome;
+  final VoidCallback onTransfer;
 
-  const _ActionRow({required this.onAddExpense, required this.onAddIncome});
+  const _ActionRow({
+    required this.onAddExpense,
+    required this.onAddIncome,
+    required this.onTransfer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -782,23 +820,224 @@ class _ActionRow extends StatelessWidget {
             child: FilledButton.icon(
               key: const Key('add_expense_button'),
               onPressed: onAddExpense,
-              icon: const Icon(Icons.north_east_rounded, size: 18),
-              label: TText('Pengeluaran', style: TextStyle(fontSize: 14)),
+              icon: const Icon(Icons.north_east_rounded, size: 17),
+              label: TText('Keluar', style: TextStyle(fontSize: 12.5)),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: OutlinedButton.icon(
               key: const Key('add_income_button'),
               onPressed: onAddIncome,
-              icon: const Icon(Icons.south_west_rounded, size: 18),
-              label: TText('Pemasukan', style: TextStyle(fontSize: 14)),
+              icon: const Icon(Icons.south_west_rounded, size: 17),
+              label: TText('Masuk', style: TextStyle(fontSize: 12.5)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton.icon(
+              key: const Key('transfer_balance_button'),
+              onPressed: onTransfer,
+              icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+              label: TText('Pindahkan', style: TextStyle(fontSize: 12.5)),
+              style: FilledButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primaryLight,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Section Tabungan / Pockets dengan scroll horizontal yang mulus.
+class _PocketsSection extends StatelessWidget {
+  final List<Pocket> pockets;
+  final NumberFormat currency;
+  final VoidCallback onTransfer;
+
+  const _PocketsSection({
+    required this.pockets,
+    required this.currency,
+    required this.onTransfer,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final total = pockets.fold<double>(0, (sum, p) => sum + p.balance);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 0, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentTint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.savings_rounded,
+                    size: 16,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TText(
+                    'Tabungan / Pockets',
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onTransfer,
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TText(
+                        'Pindahkan Saldo',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 12,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: TText(
+              'Total tabungan ${currency.format(total)}',
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 116,
+            // Scroll horizontal dengan physics halus & hardware-friendly.
+            child: ListView.separated(
+              key: const Key('pockets_scroll'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(right: 16, bottom: 2),
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              itemCount: pockets.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final pocket = pockets[index];
+                return RepaintBoundary(
+                  child: GestureDetector(
+                    onTap: onTransfer,
+                    child: AnimatedContainer(
+                      duration: microDuration,
+                      curve: microCurve,
+                      width: 164,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: cardShadow,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: pocket.color.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  pocket.icon,
+                                  size: 17,
+                                  color: pocket.color,
+                                ),
+                              ),
+                              const Spacer(),
+                              Icon(
+                                Icons.arrow_upward_rounded,
+                                size: 14,
+                                color: pocket.color.withValues(alpha: 0.7),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          TText(
+                            pocket.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: TText(
+                              currency.format(pocket.balance),
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: pocket.color,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -827,7 +1066,7 @@ class _CategoryOverview extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.border),
         boxShadow: cardShadow,
       ),
@@ -1095,7 +1334,7 @@ class _LimitsCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.border),
         boxShadow: cardShadow,
       ),
