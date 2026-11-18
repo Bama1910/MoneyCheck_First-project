@@ -39,7 +39,7 @@ class _MyAppState extends State<MyApp> {
       builder: (context, _) {
         final language = AppLanguage.instance;
         return MaterialApp(
-          title: t('Catatan Uang'),
+          title: t('MoneyCheck'),
           debugShowCheckedModeBanner: false,
           locale: language.locale,
           supportedLocales: const [Locale('id'), Locale('en')],

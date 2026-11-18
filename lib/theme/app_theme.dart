@@ -15,7 +15,7 @@ class AppColors {
   static const income = Color(0xFF12A594);
   static const expense = Color(0xFFE15759);
   static const textPrimary = Color(0xFF102A43);
-  static const textSecondary = Color(0xFF627D98);
+  static const textSecondary = Color.fromARGB(255, 29, 49, 70);
   static const border = Color(0xFFDEE7EF);
 
   /// Gradasi lembut untuk kartu Sisa Saldo dan tombol aksi utama.

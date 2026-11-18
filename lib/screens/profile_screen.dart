@@ -350,7 +350,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Center(
                 child: TText(
-                  'Catatan Uang • v2.0.0',
+                  'MoneyCheck • v2.0.0',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.textSecondary,

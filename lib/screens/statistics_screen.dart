@@ -156,10 +156,9 @@ class _SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-        boxShadow: cardShadow,
+        gradient: AppColors.gradient,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: elevatedShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +170,7 @@ class _SummaryCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: Colors.white.withValues(alpha: 0.85),
                 ),
               ),
               const Spacer(),
@@ -181,15 +180,15 @@ class _SummaryCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: over ? const Color(0xFFFCEAE4) : AppColors.primaryTint,
+                  color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: TText(
                   over ? 'Melebihi saldo' : 'Terpakai ${(used * 100).round()}%',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: over ? AppColors.expense : AppColors.primary,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -201,10 +200,10 @@ class _SummaryCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TText(
               currency.format(balance),
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 30,
-                fontWeight: FontWeight.w700,
-                color: over ? AppColors.expense : AppColors.textPrimary,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
               ),
             ),
           ),
@@ -213,18 +212,18 @@ class _SummaryCard extends StatelessWidget {
             income > 0
                 ? 'Dari uang masuk ${currency.format(income)}'
                 : 'Belum ada uang masuk bulan ini',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
           if (adjustment != 0) ...[
             const SizedBox(height: 2),
             TText(
               'Koreksi saldo ${currency.format(adjustment)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
-                color: AppColors.textSecondary,
+                color: Colors.white.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -234,34 +233,41 @@ class _SummaryCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: used,
               minHeight: 8,
-              backgroundColor: AppColors.primaryTint,
+              backgroundColor: Colors.white.withValues(alpha: 0.22),
               valueColor: AlwaysStoppedAnimation<Color>(
-                over ? AppColors.expense : AppColors.primary,
+                over ? const Color(0xFFFFC9C9) : Colors.white,
               ),
             ),
           ),
           const SizedBox(height: 14),
-          Container(height: 1, color: AppColors.border),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.2)),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryStat(
-                  label: 'Uang Masuk',
-                  value: currency.format(income),
-                  color: AppColors.income,
+          DefaultTextStyle(
+            style: const TextStyle(color: Colors.white),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SummaryStat(
+                    label: 'Uang Masuk',
+                    value: currency.format(income),
+                    color: const Color(0xFFB9F2E6),
+                  ),
                 ),
-              ),
-              Container(width: 1, height: 32, color: AppColors.border),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _SummaryStat(
-                  label: 'Uang Keluar',
-                  value: currency.format(expense),
-                  color: AppColors.expense,
+                Container(
+                  width: 1,
+                  height: 32,
+                  color: Colors.white.withValues(alpha: 0.2),
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _SummaryStat(
+                    label: 'Uang Keluar',
+                    value: currency.format(expense),
+                    color: const Color(0xFFFFC9C9),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -298,7 +304,7 @@ class _SummaryStat extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 2),
@@ -311,6 +317,7 @@ class _SummaryStat extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
               ),

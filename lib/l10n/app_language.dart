@@ -74,8 +74,8 @@ NumberFormat appCurrency() => NumberFormat.currency(
 
 const Map<String, String> _translations = {
   // Nama aplikasi dan navigasi
-  'Catatan Uang': 'Money Notes',
-  'Catatan Uang • v2.0.0': 'Money Notes • v2.0.0',
+  'MoneyCheck': 'MoneyCheck',
+  'MoneyCheck • v2.0.0': 'MoneyCheck • v2.0.0',
   'Catatan uang bulan ini': 'This month’s money notes',
   'Beranda': 'Home',
   'Hari ini': 'Today',

@@ -68,6 +68,16 @@ void main() {
     expect(find.text('Sisa Saldo'), findsOneWidget);
     expect(find.text('Catat pemasukan untuk memulai'), findsOneWidget);
     expect(find.text('Edit Sisa Saldo'), findsOneWidget);
+
+    // Label & nominal "Uang Masuk" / "Uang Keluar" di kartu saldo putih.
+    expect(
+      tester.widget<Text>(find.text('Uang Masuk')).style?.color,
+      Colors.white,
+    );
+    expect(
+      tester.widget<Text>(find.text('Uang Keluar')).style?.color,
+      Colors.white,
+    );
     expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
     expect(find.text('Belum ada catatan bulan ini'), findsOneWidget);
     expect(find.text('Beranda'), findsOneWidget);

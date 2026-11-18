@@ -697,29 +697,34 @@ class _BalanceCard extends StatelessWidget {
             const SizedBox(height: 14),
             Container(height: 1, color: Colors.white.withValues(alpha: 0.2)),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _MiniStat(
-                    color: const Color(0xFFB9F2E6),
-                    label: 'Uang Masuk',
-                    value: hideBalance ? '••••' : currency.format(income),
+            // Kunci seluruh teks di baris ini ke putih. DefaultTextStyle
+            // mencegah style dari ancestor (tema) menimpa warna label/nominal.
+            DefaultTextStyle(
+              style: const TextStyle(color: Colors.white),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _MiniStat(
+                      color: const Color(0xFFB9F2E6),
+                      label: 'Uang Masuk',
+                      value: hideBalance ? '••••' : currency.format(income),
+                    ),
                   ),
-                ),
-                Container(
-                  width: 1,
-                  height: 32,
-                  color: Colors.white.withValues(alpha: 0.2),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _MiniStat(
-                    color: const Color(0xFFFFC9C9),
-                    label: 'Uang Keluar',
-                    value: hideBalance ? '••••' : currency.format(expense),
+                  Container(
+                    width: 1,
+                    height: 32,
+                    color: Colors.white.withValues(alpha: 0.2),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _MiniStat(
+                      color: const Color(0xFFFFC9C9),
+                      label: 'Uang Keluar',
+                      value: hideBalance ? '••••' : currency.format(expense),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -775,7 +780,7 @@ class _MiniStat extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 2),
@@ -788,6 +793,7 @@ class _MiniStat extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
               ),
