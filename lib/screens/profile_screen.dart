@@ -1,7 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
 
 import '../models/transaction.dart';
 import '../theme/app_theme.dart';
@@ -30,11 +31,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currency = NumberFormat.currency(
-      locale: 'id_ID',
-      symbol: 'Rp ',
-      decimalDigits: 0,
-    );
+    final currency = appCurrency();
     final income = transactions
         .where((tx) => tx.isIncome)
         .fold(0.0, (sum, tx) => sum + tx.amount);
@@ -44,7 +41,7 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(title: TText('Profil')),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -80,7 +77,7 @@ class ProfileScreen extends StatelessWidget {
                                 child: ClipOval(
                                   child: profileImage == null
                                       ? Center(
-                                          child: Text(
+                                          child: TText(
                                             userName.trim().isEmpty
                                                 ? 'P'
                                                 : userName
@@ -103,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                                           height: 64,
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, _, _) => Center(
-                                            child: Text(
+                                            child: TText(
                                               userName.trim().isEmpty
                                                   ? 'P'
                                                   : userName
@@ -149,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TText(
                                 userName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -159,7 +156,7 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              const Text(
+                              TText(
                                 'Pengelola uang bulanan',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -173,7 +170,7 @@ class ProfileScreen extends StatelessWidget {
                           key: const Key('edit_name_button'),
                           onPressed: () => _showEditName(context),
                           icon: const Icon(Icons.edit_outlined, size: 15),
-                          label: const Text('Ubah'),
+                          label: TText('Ubah'),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             backgroundColor: AppColors.primaryTint,
@@ -198,7 +195,7 @@ class ProfileScreen extends StatelessWidget {
                             color: AppColors.primaryTint,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Text(
+                          child: TText(
                             'Lokal',
                             style: TextStyle(
                               fontSize: 11,
@@ -216,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                         key: const Key('pick_profile_photo_button'),
                         onPressed: () => onPickPhoto(),
                         icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                        label: Text(
+                        label: TText(
                           profileImage == null
                               ? 'Unggah Foto Profil'
                               : 'Ubah Foto Profil',
@@ -267,6 +264,29 @@ class ProfileScreen extends StatelessWidget {
                         value: currency.format(expense),
                         color: AppColors.expense,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListTile(
+                      title: TText('Bahasa'),
+                      subtitle: TText('Pilih bahasa antarmuka'),
+                    ),
+                    _LanguageOption(
+                      key: const Key('language_indonesian'),
+                      label: 'Bahasa Indonesia',
+                      locale: const Locale('id'),
+                    ),
+                    const Divider(height: 1, indent: 16, color: AppColors.border),
+                    _LanguageOption(
+                      key: const Key('language_english'),
+                      label: 'English',
+                      locale: const Locale('en'),
                     ),
                   ],
                 ),
@@ -328,8 +348,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Center(
-                child: Text(
+              Center(
+                child: TText(
                   'Catatan Uang • v2.0.0',
                   style: TextStyle(
                     fontSize: 11.5,
@@ -358,8 +378,8 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Tentang Aplikasi'),
-        content: const Text(
+        title: TText('Tentang Aplikasi'),
+        content: TText(
           'Aplikasi sederhana untuk mencatat uang masuk dan keluar bulanan. '
           'Setiap uang masuk menambah saldo, lalu pengeluaran akan '
           'menguranginya secara otomatis.\n\nSemua data disimpan secara lokal '
@@ -368,7 +388,7 @@ class ProfileScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
+            child: TText('Tutup'),
           ),
         ],
       ),
@@ -410,7 +430,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Ubah Nama'),
+      title: TText('Ubah Nama'),
       content: TextField(
         key: const Key('name_field'),
         controller: _controller,
@@ -423,8 +443,8 @@ class _EditNameDialogState extends State<_EditNameDialog> {
           if (_error != null) setState(() => _error = null);
         },
         decoration: InputDecoration(
-          labelText: 'Nama',
-          hintText: 'Contoh: Andi',
+          labelText: t('Nama'),
+          hintText: t('Contoh: Andi'),
           errorText: _error,
           counterText: '',
         ),
@@ -432,12 +452,12 @@ class _EditNameDialogState extends State<_EditNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Batal'),
+          child: TText('Batal'),
         ),
         FilledButton(
           key: const Key('save_name_button'),
           onPressed: _save,
-          child: const Text('Simpan'),
+          child: TText('Simpan'),
         ),
       ],
     );
@@ -461,7 +481,7 @@ class _MiniStat extends StatelessWidget {
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
+          child: TText(
             value,
             maxLines: 1,
             style: TextStyle(
@@ -472,7 +492,7 @@ class _MiniStat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        TText(
           label,
           style: const TextStyle(
             fontSize: 11.5,
@@ -490,6 +510,29 @@ class _VerticalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(width: 1, height: 36, color: AppColors.border);
+  }
+}
+
+class _LanguageOption extends StatelessWidget {
+  final String label;
+  final Locale locale;
+
+  const _LanguageOption({
+    super.key,
+    required this.label,
+    required this.locale,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = AppLanguage.instance.locale == locale;
+    return ListTile(
+      onTap: () => AppLanguage.instance.setLocale(locale),
+      title: TText(label),
+      trailing: selected
+          ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+          : const Icon(Icons.circle_outlined, color: AppColors.textSecondary),
+    );
   }
 }
 
@@ -523,7 +566,7 @@ class _MenuTile extends StatelessWidget {
         ),
         child: Icon(icon, size: 19, color: tileColor),
       ),
-      title: Text(
+      title: TText(
         title,
         style: TextStyle(
           fontSize: 14,

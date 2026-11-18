@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
+import '../utils/date_formats.dart';
 import 'package:intl/intl.dart';
 
 import '../models/transaction.dart';
@@ -28,7 +31,7 @@ class StatisticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final NumberFormat currency =
-        NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+        appCurrency();
 
     final monthTransactions = transactions
         .where((tx) => tx.date.year == month.year && tx.date.month == month.month)
@@ -66,7 +69,7 @@ class StatisticsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(title: const Text('Statistik')),
+      appBar: AppBar(title: TText('Statistik')),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -163,7 +166,7 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
+              TText(
                 'Sisa Saldo',
                 style: TextStyle(
                   fontSize: 13,
@@ -181,7 +184,7 @@ class _SummaryCard extends StatelessWidget {
                   color: over ? const Color(0xFFFCEAE4) : AppColors.primaryTint,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: TText(
                   over ? 'Melebihi saldo' : 'Terpakai ${(used * 100).round()}%',
                   style: TextStyle(
                     fontSize: 10.5,
@@ -196,7 +199,7 @@ class _SummaryCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: TText(
               currency.format(balance),
               style: TextStyle(
                 fontSize: 30,
@@ -206,7 +209,7 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TText(
             income > 0
                 ? 'Dari uang masuk ${currency.format(income)}'
                 : 'Belum ada uang masuk bulan ini',
@@ -217,7 +220,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (adjustment != 0) ...[
             const SizedBox(height: 2),
-            Text(
+            TText(
               'Koreksi saldo ${currency.format(adjustment)}',
               style: const TextStyle(
                 fontSize: 11.5,
@@ -291,7 +294,7 @@ class _SummaryStat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TText(
                 label,
                 style: const TextStyle(
                   fontSize: 11,
@@ -302,7 +305,7 @@ class _SummaryStat extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: TText(
                   value,
                   maxLines: 1,
                   style: const TextStyle(
@@ -354,7 +357,7 @@ class _InsightCard extends StatelessWidget {
             child: Icon(icon, size: 16, color: color),
           ),
           const SizedBox(height: 10),
-          Text(
+          TText(
             label,
             style: const TextStyle(
               fontSize: 11,
@@ -365,7 +368,7 @@ class _InsightCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: TText(
               value,
               maxLines: 1,
               style: const TextStyle(
@@ -404,12 +407,12 @@ class _CategoryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          TText(
             'Pengeluaran per Kategori',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
-          const Text(
+          TText(
             'Kelompok: makan, gaya hidup, hiburan, dan lainnya.',
             style: TextStyle(
               fontSize: 11.5,
@@ -418,9 +421,9 @@ class _CategoryCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (groups.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
+              child: TText(
                 'Belum ada pengeluaran bulan ini.',
                 style: TextStyle(
                   fontSize: 12.5,
@@ -458,7 +461,7 @@ class _CategoryCard extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: TText(
                                   entry.key,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -469,7 +472,7 @@ class _CategoryCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
+                              TText(
                                 '${(ratio * 100).round()}%',
                                 style: const TextStyle(
                                   fontSize: 11,
@@ -478,7 +481,7 @@ class _CategoryCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
+                              TText(
                                 currency.format(entry.value),
                                 style: const TextStyle(
                                   fontSize: 12.5,
@@ -564,7 +567,7 @@ class _CashFlowCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
+              TText(
                 'Tren 6 Bulan',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
@@ -609,8 +612,8 @@ class _CashFlowCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          DateFormat('MMM', 'id_ID').format(item.month),
+                        TText(
+                          shortMonth(item.month),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight:
@@ -628,10 +631,10 @@ class _CashFlowCard extends StatelessWidget {
             ),
           ),
           if (maxValue == 0)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 12),
               child: Center(
-                child: Text(
+                child: TText(
                   'Belum ada data untuk ditampilkan.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -694,7 +697,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 4),
-        Text(
+        TText(
           label,
           style: const TextStyle(
             fontSize: 10.5,

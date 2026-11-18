@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
+import '../utils/date_formats.dart';
 import 'package:intl/intl.dart';
 
 import '../models/transaction.dart';
 import '../models/transaction_category.dart';
 import '../theme/app_theme.dart';
-import '../utils/date_formats.dart';
 
 /// Jenis catatan yang ditampilkan pada halaman riwayat.
 enum HistoryFilter { all, expense, income }
@@ -30,7 +32,7 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   final NumberFormat _currency =
-      NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+      appCurrency();
 
   HistoryFilter _filter = HistoryFilter.all;
 
@@ -91,7 +93,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  const SliverToBoxAdapter(child: _HistoryTopBar()),
+                  SliverToBoxAdapter(child: _HistoryTopBar()),
                   SliverToBoxAdapter(
                     child: _HistorySummary(
                       income: _income,
@@ -106,7 +108,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                   if (feed.isEmpty)
-                    const SliverToBoxAdapter(child: _HistoryEmpty())
+                    SliverToBoxAdapter(child: _HistoryEmpty())
                   else
                     SliverList.builder(
                       itemCount: feed.length,
@@ -130,7 +132,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         );
                       },
                     ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                  SliverToBoxAdapter(child: SizedBox(height: 32)),
                 ],
               ),
             ),
@@ -162,12 +164,12 @@ class _HistoryTopBar extends StatelessWidget {
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
+          SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TText(
                   'Riwayat',
                   style: TextStyle(
                     fontSize: 20,
@@ -175,7 +177,7 @@ class _HistoryTopBar extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 2),
-                Text(
+                TText(
                   'Semua pengeluaran & pemasukan',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -225,7 +227,7 @@ class _HistorySummary extends StatelessWidget {
             ),
           ),
           Container(width: 1, height: 42, color: AppColors.border),
-          const SizedBox(width: 16),
+          SizedBox(width: 16),
           Expanded(
             child: _HistorySummaryItem(
               key: const Key('history_expense_total'),
@@ -268,23 +270,23 @@ class _HistorySummaryItem extends StatelessWidget {
           ),
           child: Icon(icon, size: 17, color: color),
         ),
-        const SizedBox(width: 9),
+        SizedBox(width: 9),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TText(
                 label,
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: TText(
                   value,
                   maxLines: 1,
                   style: TextStyle(
@@ -320,14 +322,14 @@ class _HistoryFilters extends StatelessWidget {
             selected: selected == HistoryFilter.all,
             onTap: () => onChanged(HistoryFilter.all),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           _HistoryFilterButton(
             buttonKey: const Key('history_filter_expense'),
             label: 'Pengeluaran',
             selected: selected == HistoryFilter.expense,
             onTap: () => onChanged(HistoryFilter.expense),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           _HistoryFilterButton(
             buttonKey: const Key('history_filter_income'),
             label: 'Pemasukan',
@@ -372,7 +374,7 @@ class _HistoryFilterButton extends StatelessWidget {
                 color: selected ? AppColors.primary : AppColors.border,
               ),
             ),
-            child: Text(
+            child: TText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -413,9 +415,9 @@ class _MonthHeader extends StatelessWidget {
               color: Color(0xFFB07D1A),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            DateFormat('MMMM yyyy', 'id_ID').format(month),
+          SizedBox(width: 8),
+          TText(
+            monthYear(month),
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ],
@@ -461,12 +463,12 @@ class _HistoryTransactionTile extends StatelessWidget {
               ),
               child: Icon(category.icon, color: category.color, size: 21),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  TText(
                     tx.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -475,8 +477,8 @@ class _HistoryTransactionTile extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
+                  SizedBox(height: 3),
+                  TText(
                     groupName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -485,12 +487,12 @@ class _HistoryTransactionTile extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
+                  SizedBox(height: 3),
+                  TText(
                     '${fullDateTime(tx.date)} WIB',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
                       color: AppColors.textSecondary,
                     ),
@@ -498,8 +500,8 @@ class _HistoryTransactionTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
+            SizedBox(width: 8),
+            TText(
               '${tx.isIncome ? '+' : '-'}${currency.format(tx.amount)}',
               style: TextStyle(
                 fontSize: 13,
@@ -527,7 +529,7 @@ class _HistoryEmpty extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.history_toggle_off_rounded,
@@ -535,12 +537,12 @@ class _HistoryEmpty extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
           SizedBox(height: 12),
-          Text(
+          TText(
             'Belum ada riwayat',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 6),
-          Text(
+          TText(
             'Catatan pengeluaran dan pemasukan akan muncul di sini.',
             textAlign: TextAlign.center,
             style: TextStyle(

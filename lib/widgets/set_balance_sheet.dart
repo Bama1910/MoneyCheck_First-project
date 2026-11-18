@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
 import 'package:intl/intl.dart';
 
 import '../theme/app_theme.dart';
@@ -26,7 +28,7 @@ class SetBalanceSheet extends StatefulWidget {
 
 class _SetBalanceSheetState extends State<SetBalanceSheet> {
   final NumberFormat _currency =
-      NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+      appCurrency();
 
   late final TextEditingController _controller = TextEditingController(
     text: _formatted(widget.currentBalance),
@@ -111,7 +113,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              TText(
                                 'Edit Sisa Saldo',
                                 style: TextStyle(
                                   fontSize: 17,
@@ -119,7 +121,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              TText(
                                 DateFormat('MMMM yyyy', 'id_ID')
                                     .format(widget.month),
                                 style: const TextStyle(
@@ -143,7 +145,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          TText(
                             'Sisa saldo yang benar saat ini',
                             style: TextStyle(
                               fontSize: 12,
@@ -154,7 +156,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Text(
+                              TText(
                                 'Rp',
                                 style: TextStyle(
                                   fontSize: 20,
@@ -197,7 +199,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: 4),
-                            Text(
+                            TText(
                               _error!,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -225,7 +227,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: TText(
                               'Masukkan sisa saldo yang seharusnya. '
                               'Selisihnya dicatat sebagai koreksi tanpa '
                               'mengubah catatan pemasukan atau pengeluaran.',
@@ -245,7 +247,7 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                       child: FilledButton(
                         key: const Key('save_balance_button'),
                         onPressed: _save,
-                        child: const Text('Simpan Koreksi'),
+                        child: TText('Simpan Koreksi'),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -253,12 +255,12 @@ class _SetBalanceSheetState extends State<SetBalanceSheet> {
                       width: double.infinity,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Batal'),
+                        child: TText('Batal'),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Center(
-                      child: Text(
+                      child: TText(
                         'Saldo saat ini: ${_currency.format(widget.currentBalance)}',
                         style: const TextStyle(
                           fontSize: 11.5,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
+import '../utils/date_formats.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -6,7 +9,6 @@ import '../models/spending_limits.dart';
 import '../models/transaction.dart';
 import '../models/transaction_category.dart';
 import '../theme/app_theme.dart';
-import '../utils/date_formats.dart';
 import '../widgets/month_selector.dart';
 import '../widgets/set_balance_sheet.dart';
 import '../widgets/spending_limits_sheet.dart';
@@ -74,11 +76,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final NumberFormat _currency = NumberFormat.currency(
-    locale: 'id_ID',
-    symbol: 'Rp ',
-    decimalDigits: 0,
-  );
+  final NumberFormat _currency = appCurrency();
 
   bool _hideBalance = false;
 
@@ -167,12 +165,12 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus transaksi?'),
-        content: Text('Yakin ingin menghapus "${tx.title}"?'),
+        title: TText('Hapus transaksi?'),
+        content: TText('Yakin ingin menghapus "${tx.title}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: TText('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -180,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: AppColors.expense,
               minimumSize: const Size(0, 40),
             ),
-            child: const Text('Hapus'),
+            child: TText('Hapus'),
           ),
         ],
       ),
@@ -200,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (item is _DateHeaderItem) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-              child: Text(
+              child: TText(
                 _dateLabel(item.date),
                 style: const TextStyle(
                   fontSize: 12,
@@ -427,7 +425,7 @@ class _TopBar extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TText(
                           'Halo, $userName 👋',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -437,7 +435,7 @@ class _TopBar extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        TText(
                           dashboardDate(selectedDate),
                           key: const Key('home_greeting_date'),
                           maxLines: 1,
@@ -461,7 +459,7 @@ class _TopBar extends StatelessWidget {
                       ),
                       child: Center(
                         child: profileImage == null
-                            ? Text(
+                            ? TText(
                                 initial,
                                 style: const TextStyle(
                                   fontSize: 16,
@@ -476,7 +474,7 @@ class _TopBar extends StatelessWidget {
                                   width: 42,
                                   height: 42,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Text(
+                                  errorBuilder: (_, _, _) => TText(
                                     initial,
                                     style: const TextStyle(
                                       fontSize: 16,
@@ -557,7 +555,7 @@ class _BalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
+              TText(
                 'Sisa Saldo',
                 style: TextStyle(
                   fontSize: 13,
@@ -607,7 +605,7 @@ class _BalanceCard extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: TText(
                   hideBalance ? '••••••' : currency.format(balance),
                   style: TextStyle(
                     fontSize: 32,
@@ -619,7 +617,7 @@ class _BalanceCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          TText(
             info,
             style: const TextStyle(
               fontSize: 12,
@@ -628,7 +626,7 @@ class _BalanceCard extends StatelessWidget {
           ),
           if (adjustment != 0) ...[
             const SizedBox(height: 2),
-            Text(
+            TText(
               'Koreksi saldo: ${currency.format(adjustment)}',
               style: const TextStyle(
                 fontSize: 11.5,
@@ -651,7 +649,7 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Text(
+              TText(
                 'Terpakai ${(used * 100).round()}%',
                 style: const TextStyle(
                   fontSize: 11.5,
@@ -660,7 +658,7 @@ class _BalanceCard extends StatelessWidget {
               ),
               const Spacer(),
               if (over)
-                Text(
+                TText(
                   'Lewat ${currency.format(-balance)}',
                   style: const TextStyle(
                     fontSize: 11.5,
@@ -700,7 +698,7 @@ class _BalanceCard extends StatelessWidget {
               key: const Key('set_balance_button'),
               onPressed: onEditBalance,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Edit Sisa Saldo'),
+              label: TText('Edit Sisa Saldo'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
                 shape: RoundedRectangleBorder(
@@ -740,7 +738,7 @@ class _MiniStat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TText(
                 label,
                 style: const TextStyle(
                   fontSize: 11,
@@ -751,7 +749,7 @@ class _MiniStat extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: TText(
                   value,
                   maxLines: 1,
                   style: const TextStyle(
@@ -785,7 +783,7 @@ class _ActionRow extends StatelessWidget {
               key: const Key('add_expense_button'),
               onPressed: onAddExpense,
               icon: const Icon(Icons.north_east_rounded, size: 18),
-              label: const Text('Pengeluaran', style: TextStyle(fontSize: 14)),
+              label: TText('Pengeluaran', style: TextStyle(fontSize: 14)),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -797,7 +795,7 @@ class _ActionRow extends StatelessWidget {
               key: const Key('add_income_button'),
               onPressed: onAddIncome,
               icon: const Icon(Icons.south_west_rounded, size: 18),
-              label: const Text('Pemasukan', style: TextStyle(fontSize: 14)),
+              label: TText('Pemasukan', style: TextStyle(fontSize: 14)),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -838,8 +836,8 @@ class _CategoryOverview extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text(
+              Expanded(
+                child: TText(
                   'Pengeluaran per Kategori',
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                 ),
@@ -851,7 +849,7 @@ class _CategoryOverview extends StatelessWidget {
                   minimumSize: const Size(0, 32),
                   foregroundColor: AppColors.primary,
                 ),
-                child: const Text(
+                child: TText(
                   'Detail',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
@@ -859,9 +857,9 @@ class _CategoryOverview extends StatelessWidget {
             ],
           ),
           if (groups.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4, bottom: 8),
-              child: Text(
+              child: TText(
                 'Belum ada pengeluaran bulan ini.',
                 style: TextStyle(
                   fontSize: 12.5,
@@ -900,7 +898,7 @@ class _CategoryOverview extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: TText(
                                   entry.key,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -910,7 +908,7 @@ class _CategoryOverview extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              Text(
+                              TText(
                                 '${(ratio * 100).round()}%',
                                 style: const TextStyle(
                                   fontSize: 11,
@@ -919,7 +917,7 @@ class _CategoryOverview extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
+                              TText(
                                 currency.format(entry.value),
                                 style: const TextStyle(
                                   fontSize: 12,
@@ -1000,13 +998,13 @@ class _LimitAlertBanner extends StatelessWidget {
 
   Widget _message(String label, SpendingLimitStatus status) {
     if (status.level == SpendingAlertLevel.exceeded) {
-      return Text(
+      return TText(
         'Batas pengeluaran $label terlampaui '
         '${currency.format(-status.remaining)}.',
         style: const TextStyle(fontSize: 12, height: 1.4),
       );
     }
-    return Text(
+    return TText(
       'Pengeluaran $label sudah ${(status.ratio * 100).round()}% dari batas. '
       'Sisa ${currency.format(status.remaining)}.',
       style: const TextStyle(fontSize: 12, height: 1.4),
@@ -1044,7 +1042,7 @@ class _LimitAlertBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TText(
                   _exceeded
                       ? 'Pengeluaran melewati batas'
                       : 'Pengeluaran mendekati batas',
@@ -1120,8 +1118,8 @@ class _LimitsCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
+              Expanded(
+                child: TText(
                   'Batas Pengeluaran',
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                 ),
@@ -1145,7 +1143,7 @@ class _LimitsCard extends StatelessWidget {
           ),
           if (!_configured) ...[
             const SizedBox(height: 6),
-            const Text(
+            TText(
               'Tetapkan batas mingguan dan bulanan untuk mendapat peringatan '
               'saat pengeluaran mendekati maksimal.',
               style: TextStyle(
@@ -1161,7 +1159,7 @@ class _LimitsCard extends StatelessWidget {
                 key: const Key('set_limits_button'),
                 onPressed: onEdit,
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Atur Batas'),
+                label: TText('Atur Batas'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(42),
                   shape: RoundedRectangleBorder(
@@ -1187,13 +1185,13 @@ class _LimitsCard extends StatelessWidget {
             ],
             if (weeklyStatus.isConfigured && !showWeekly) ...[
               const SizedBox(height: 6),
-              const Text(
+              TText(
                 'Batas mingguan dipantau pada bulan berjalan.',
                 style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
               ),
             ],
             const SizedBox(height: 10),
-            const Row(
+            Row(
               children: [
                 Icon(
                   Icons.autorenew_rounded,
@@ -1202,7 +1200,7 @@ class _LimitsCard extends StatelessWidget {
                 ),
                 SizedBox(width: 4),
                 Expanded(
-                  child: Text(
+                  child: TText(
                     'Batas otomatis berlaku lagi setiap minggu dan bulan.',
                     style: TextStyle(
                       fontSize: 11,
@@ -1254,7 +1252,7 @@ class _LimitRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
+            TText(
               label,
               style: const TextStyle(
                 fontSize: 12.5,
@@ -1262,7 +1260,7 @@ class _LimitRow extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Text(
+            TText(
               '${currency.format(status.spent)} / '
               '${currency.format(status.limit)}',
               style: TextStyle(
@@ -1284,7 +1282,7 @@ class _LimitRow extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        TText(
           _caption,
           style: TextStyle(
             fontSize: 11,
@@ -1333,7 +1331,7 @@ class _HistorySection extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Text(
+        child: TText(
           'Belum ada pengeluaran bulan ini.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -1392,7 +1390,7 @@ class _HistoryGroupCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TText(
                         group.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1402,7 +1400,7 @@ class _HistoryGroupCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      TText(
                         '${group.items.length} catatan',
                         style: const TextStyle(
                           fontSize: 11,
@@ -1413,7 +1411,7 @@ class _HistoryGroupCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                TText(
                   currency.format(group.total),
                   style: TextStyle(
                     fontSize: 12.5,
@@ -1464,7 +1462,7 @@ class _HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TText(
                   tx.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1474,7 +1472,7 @@ class _HistoryRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                TText(
                   fullDateTime(tx.date),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1487,7 +1485,7 @@ class _HistoryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
+          TText(
             '-${currency.format(tx.amount)}',
             style: const TextStyle(
               fontSize: 12,
@@ -1534,7 +1532,7 @@ class _SectionHeader extends StatelessWidget {
             child: Icon(icon, size: 16, color: color),
           ),
           const SizedBox(width: 8),
-          Text(
+          TText(
             title,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
@@ -1545,7 +1543,7 @@ class _SectionHeader extends StatelessWidget {
               color: AppColors.primaryTint,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Text(
+            child: TText(
               '$count',
               style: const TextStyle(
                 fontSize: 11,
@@ -1555,7 +1553,7 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Text(
+          TText(
             currency.format(total),
             style: TextStyle(
               fontSize: 12.5,
@@ -1613,7 +1611,7 @@ class _TransactionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    TText(
                       tx.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1623,7 +1621,7 @@ class _TransactionTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
+                    TText(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1639,7 +1637,7 @@ class _TransactionTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  TText(
                     '${tx.isIncome ? '+' : '-'}${currency.format(tx.amount)}',
                     style: TextStyle(
                       fontSize: 13.5,
@@ -1648,7 +1646,7 @@ class _TransactionTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  TText(
                     shortDateTime(tx.date),
                     style: const TextStyle(
                       fontSize: 11,
@@ -1694,7 +1692,7 @@ class _InlineEmpty extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(
+      child: TText(
         text,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -1734,12 +1732,12 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          TText(
             'Belum ada catatan bulan ini',
             style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          const Text(
+          TText(
             'Catat pemasukan atau pengeluaran pertamamu\nsupaya sisa saldo bulan ini terpantau.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1753,7 +1751,7 @@ class _EmptyState extends StatelessWidget {
             key: const Key('empty_add_button'),
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Catat Pengeluaran'),
+            label: TText('Catat Pengeluaran'),
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, 46),
               padding: const EdgeInsets.symmetric(horizontal: 20),

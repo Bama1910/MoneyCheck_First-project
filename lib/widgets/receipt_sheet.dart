@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/translated_text.dart';
 
 import '../models/transaction_receipt.dart';
 import '../theme/app_theme.dart';
@@ -75,7 +76,7 @@ class ReceiptSheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    TText(
                       'Berhasil Dicatat',
                       style: TextStyle(
                         fontSize: 18,
@@ -84,7 +85,7 @@ class ReceiptSheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    TText(
                       receipt.type,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
@@ -95,7 +96,7 @@ class ReceiptSheet extends StatelessWidget {
                     const SizedBox(height: 10),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: TText(
                         receipt.formattedAmount,
                         style: const TextStyle(
                           fontSize: 30,
@@ -161,7 +162,7 @@ class ReceiptSheet extends StatelessWidget {
                       child: FilledButton(
                         key: const Key('receipt_close_button'),
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Selesai'),
+                        child: TText('Selesai'),
                       ),
                     ),
                   ],
@@ -195,7 +196,7 @@ class _ReceiptRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 118,
-            child: Text(
+            child: TText(
               label,
               style: const TextStyle(
                 fontSize: 12,
@@ -205,7 +206,7 @@ class _ReceiptRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: TText(
               value,
               textAlign: TextAlign.right,
               style: TextStyle(

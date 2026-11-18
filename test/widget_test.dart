@@ -37,10 +37,11 @@ Map<String, dynamic> _tx({
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('id_ID', null);
+    await initializeDateFormatting('en_US', null);
   });
 
   void useTallScreen(WidgetTester tester) {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -60,7 +61,7 @@ void main() {
     useTallScreen(tester);
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Halo, Pengguna 👋'), findsOneWidget);
@@ -78,21 +79,21 @@ void main() {
     useTallScreen(tester);
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('set_balance_button')));
+    await tester.tap(find.byKey(Key('set_balance_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('set_balance_sheet')), findsOneWidget);
+    expect(find.byKey(Key('set_balance_sheet')), findsOneWidget);
     expect(find.text('Edit Sisa Saldo'), findsWidgets);
 
     await tester.enterText(
-      find.byKey(const Key('balance_amount_field')),
+      find.byKey(Key('balance_amount_field')),
       '1000000',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const Key('save_balance_button')));
+    await tester.tap(find.byKey(Key('save_balance_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 1.000.000'), findsWidgets);
@@ -122,22 +123,22 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 1.000.000'), findsWidgets);
     expect(find.text('Dari uang masuk Rp 1.000.000'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('add_expense_button')));
+    await tester.tap(find.byKey(Key('add_expense_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Catat Pengeluaran'), findsWidgets);
 
-    await tester.enterText(find.byKey(const Key('amount_field')), '150000');
-    await tester.enterText(find.byKey(const Key('title_field')), 'Makan siang');
+    await tester.enterText(find.byKey(Key('amount_field')), '150000');
+    await tester.enterText(find.byKey(Key('title_field')), 'Makan siang');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('save_transaction_button')));
+    await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Pengeluaran Dicatat'), findsOneWidget);
@@ -148,7 +149,7 @@ void main() {
     await tester.tap(find.text('Lihat Detail'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('receipt_sheet')), findsOneWidget);
+    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
     expect(find.text('Berhasil Dicatat'), findsOneWidget);
     expect(find.text('ID Referensi'), findsOneWidget);
     expect(find.textContaining('TRX-'), findsOneWidget);
@@ -160,9 +161,9 @@ void main() {
     ).format(DateTime.now());
     expect(find.textContaining(todayLabel), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('receipt_close_button')));
+    await tester.tap(find.byKey(Key('receipt_close_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('receipt_sheet')), findsNothing);
+    expect(find.byKey(Key('receipt_sheet')), findsNothing);
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('transactions') ?? '';
@@ -191,21 +192,21 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 850.000'), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('edit_seed-1')));
+    await tester.tap(find.byKey(Key('edit_seed-1')));
     await tester.pumpAndSettle();
 
     expect(find.text('Ubah Pengeluaran'), findsWidgets);
     expect(find.text('150.000'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('amount_field')), '250000');
-    await tester.enterText(find.byKey(const Key('title_field')), 'Makan malam');
+    await tester.enterText(find.byKey(Key('amount_field')), '250000');
+    await tester.enterText(find.byKey(Key('title_field')), 'Makan malam');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('save_transaction_button')));
+    await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Pengeluaran Diubah'), findsOneWidget);
@@ -239,14 +240,14 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Belanja bulanan'), findsWidgets);
 
     await tester.drag(
-      find.byKey(const ValueKey('seed-1')),
-      const Offset(-800, 0),
+      find.byKey(ValueKey('seed-1')),
+      Offset(-800, 0),
     );
     await tester.pumpAndSettle();
 
@@ -279,19 +280,19 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('add_income_button')));
+    await tester.tap(find.byKey(Key('add_income_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Catat Pemasukan'), findsWidgets);
 
-    await tester.enterText(find.byKey(const Key('amount_field')), '200000');
-    await tester.enterText(find.byKey(const Key('title_field')), 'Bonus');
+    await tester.enterText(find.byKey(Key('amount_field')), '200000');
+    await tester.enterText(find.byKey(Key('title_field')), 'Bonus');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('save_transaction_button')));
+    await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Pemasukan Dicatat'), findsOneWidget);
@@ -329,7 +330,7 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     await openTab(tester, 'Statistik');
@@ -359,27 +360,27 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('add_expense_button')));
+    await tester.tap(find.byKey(Key('add_expense_button')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('amount_field')), '10000');
-    await tester.enterText(find.byKey(const Key('title_field')), 'Uji toast');
+    await tester.enterText(find.byKey(Key('amount_field')), '10000');
+    await tester.enterText(find.byKey(Key('title_field')), 'Uji toast');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('save_transaction_button')));
+    await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
+    expect(find.byKey(Key('transaction_toast')), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 5));
-    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
+    await tester.pump(Duration(seconds: 5));
+    expect(find.byKey(Key('transaction_toast')), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('transaction_toast')), findsNothing);
+    expect(find.byKey(Key('transaction_toast')), findsNothing);
   });
 
   testWidgets('Koreksi sisa saldo menyesuaikan tanpa mengubah transaksi', (
@@ -405,22 +406,22 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 1.100.000'), findsWidgets);
     expect(find.text('Dari uang masuk Rp 1.200.000'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('set_balance_button')));
+    await tester.tap(find.byKey(Key('set_balance_button')));
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.byKey(const Key('balance_amount_field')),
+      find.byKey(Key('balance_amount_field')),
       '500000',
     );
     await tester.pump();
 
-    await tester.tap(find.byKey(const Key('save_balance_button')));
+    await tester.tap(find.byKey(Key('save_balance_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 500.000'), findsWidgets);
@@ -460,7 +461,7 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Pengeluaran per Kategori'), findsOneWidget);
@@ -493,7 +494,7 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 850.000'), findsWidgets);
@@ -525,30 +526,30 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('set_limits_button')),
+      find.byKey(Key('set_limits_button')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.byKey(const Key('set_limits_button')));
+    await tester.tap(find.byKey(Key('set_limits_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('spending_limits_sheet')), findsOneWidget);
+    expect(find.byKey(Key('spending_limits_sheet')), findsOneWidget);
 
     await tester.enterText(
-      find.byKey(const Key('weekly_limit_field')),
+      find.byKey(Key('weekly_limit_field')),
       '500000',
     );
     await tester.enterText(
-      find.byKey(const Key('monthly_limit_field')),
+      find.byKey(Key('monthly_limit_field')),
       '1000000',
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('save_limits_button')));
+    await tester.tap(find.byKey(Key('save_limits_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Batas pengeluaran diperbarui'), findsOneWidget);
@@ -583,10 +584,10 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('limit_alert_banner')), findsOneWidget);
+    expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
     expect(
       find.textContaining('Pengeluaran bulanan sudah 85% dari batas'),
       findsOneWidget,
@@ -617,10 +618,10 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('limit_alert_banner')), findsOneWidget);
+    expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
     expect(find.textContaining('Pengeluaran melewati batas'), findsOneWidget);
     expect(find.textContaining('terlampaui Rp 200.000'), findsOneWidget);
   });
@@ -649,10 +650,10 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('limit_alert_banner')), findsOneWidget);
+    expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
     expect(
       find.textContaining('Pengeluaran mingguan sudah 90% dari batas'),
       findsOneWidget,
@@ -683,19 +684,19 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('limit_alert_banner')), findsOneWidget);
+    expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('home_next_month')));
+    await tester.tap(find.byKey(Key('home_next_month')));
     await tester.pumpAndSettle();
 
     // Peringatan hilang karena bulan baru dimulai dari nol.
-    expect(find.byKey(const Key('limit_alert_banner')), findsNothing);
+    expect(find.byKey(Key('limit_alert_banner')), findsNothing);
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('edit_limits_button')),
+      find.byKey(Key('edit_limits_button')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
@@ -706,12 +707,12 @@ void main() {
     );
 
     // Batas tersimpan dan tetap terisi tanpa perlu input ulang.
-    await tester.tap(find.byKey(const Key('edit_limits_button')));
+    await tester.tap(find.byKey(Key('edit_limits_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('spending_limits_sheet')), findsOneWidget);
+    expect(find.byKey(Key('spending_limits_sheet')), findsOneWidget);
     final monthlyField = tester.widget<TextField>(
-      find.byKey(const Key('monthly_limit_field')),
+      find.byKey(Key('monthly_limit_field')),
     );
     expect(monthlyField.controller?.text, '1.000.000');
 
@@ -757,18 +758,18 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('history_tx_seed-1')),
+      find.byKey(Key('history_tx_seed-1')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
 
     expect(find.text('Riwayat'), findsWidgets);
-    expect(find.byKey(const Key('history_group_Makan')), findsOneWidget);
-    expect(find.byKey(const Key('history_group_Transportasi')), findsOneWidget);
+    expect(find.byKey(Key('history_group_Makan')), findsOneWidget);
+    expect(find.byKey(Key('history_group_Transportasi')), findsOneWidget);
     expect(find.text('2 catatan'), findsOneWidget);
     expect(find.text('1 catatan'), findsOneWidget);
 
@@ -802,11 +803,11 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
     await openTab(tester, 'Riwayat');
 
-    expect(find.byKey(const Key('history_page')), findsOneWidget);
+    expect(find.byKey(Key('history_page')), findsOneWidget);
 
     final now = DateTime.now();
     expect(
@@ -846,16 +847,16 @@ void main() {
       ]),
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
     await openTab(tester, 'Riwayat');
 
-    await tester.tap(find.byKey(const Key('history_filter_expense')));
+    await tester.tap(find.byKey(Key('history_filter_expense')));
     await tester.pumpAndSettle();
     expect(find.text('Makan siang'), findsOneWidget);
     expect(find.text('Uang bulanan'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('history_filter_income')));
+    await tester.tap(find.byKey(Key('history_filter_income')));
     await tester.pumpAndSettle();
     expect(find.text('Uang bulanan'), findsOneWidget);
     expect(find.text('Makan siang'), findsNothing);
@@ -867,7 +868,7 @@ void main() {
       useTallScreen(tester);
       SharedPreferences.setMockInitialValues({});
 
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp());
       await tester.pumpAndSettle();
 
       String label(DateTime value) =>
@@ -876,30 +877,30 @@ void main() {
           DateFormat('EEEE, d MMM yyyy', 'id_ID').format(value);
 
       final now = DateUtils.dateOnly(DateTime.now());
-      expect(find.byKey(const Key('home_prev_day')), findsOneWidget);
-      expect(find.byKey(const Key('home_next_day')), findsOneWidget);
+      expect(find.byKey(Key('home_prev_day')), findsOneWidget);
+      expect(find.byKey(Key('home_next_day')), findsOneWidget);
       expect(find.text(label(now)), findsOneWidget);
       expect(
-        tester.widget<Text>(find.byKey(const Key('home_greeting_date'))).data,
+        tester.widget<Text>(find.byKey(Key('home_greeting_date'))).data,
         greeting(now),
       );
 
-      await tester.tap(find.byKey(const Key('home_next_day')));
+      await tester.tap(find.byKey(Key('home_next_day')));
       await tester.pumpAndSettle();
 
       final tomorrow = DateUtils.addDaysToDate(now, 1);
       expect(find.text(label(tomorrow)), findsOneWidget);
       expect(find.text(label(now)), findsNothing);
       expect(
-        tester.widget<Text>(find.byKey(const Key('home_greeting_date'))).data,
+        tester.widget<Text>(find.byKey(Key('home_greeting_date'))).data,
         greeting(tomorrow),
       );
 
-      await tester.tap(find.byKey(const Key('home_prev_day')));
+      await tester.tap(find.byKey(Key('home_prev_day')));
       await tester.pumpAndSettle();
       expect(find.text(label(now)), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('home_prev_day')));
+      await tester.tap(find.byKey(Key('home_prev_day')));
       await tester.pumpAndSettle();
 
       final yesterday = DateUtils.addDaysToDate(now, -1);
@@ -916,22 +917,22 @@ void main() {
       'profile_image': _tinyProfileImage,
     });
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('home_avatar_image')), findsOneWidget);
+    expect(find.byKey(Key('home_avatar_image')), findsOneWidget);
 
     await openTab(tester, 'Profil');
 
-    expect(find.byKey(const Key('pick_profile_photo_button')), findsOneWidget);
-    expect(find.byKey(const Key('profile_avatar_image')), findsOneWidget);
+    expect(find.byKey(Key('pick_profile_photo_button')), findsOneWidget);
+    expect(find.byKey(Key('profile_avatar_image')), findsOneWidget);
     expect(find.text('Ubah Foto Profil'), findsOneWidget);
     expect(find.text('Hapus Foto Profil'), findsOneWidget);
 
     await tester.tap(find.text('Hapus Foto Profil'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('profile_avatar_image')), findsNothing);
+    expect(find.byKey(Key('profile_avatar_image')), findsNothing);
     expect(find.textContaining('Foto profil dihapus'), findsOneWidget);
 
     final prefs = await SharedPreferences.getInstance();
@@ -942,7 +943,7 @@ void main() {
     useTallScreen(tester);
     SharedPreferences.setMockInitialValues({});
 
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp());
     await tester.pumpAndSettle();
 
     await openTab(tester, 'Profil');
@@ -965,5 +966,48 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'Andi Pratama');
+  });
+
+  testWidgets('Bahasa bisa diganti ke Inggris dari Profil', (tester) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+    await openTab(tester, 'Profil');
+
+    expect(find.text('Bahasa'), findsOneWidget);
+    expect(find.byKey(const Key('language_english')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('language_english')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Language'), findsOneWidget);
+
+    await openTab(tester, 'Home');
+    expect(find.text('Remaining Balance'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('app_locale'), 'en');
+  });
+
+  testWidgets('Bahasa Inggris dipakai lagi saat aplikasi dibuka ulang', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({'app_locale': 'en'});
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Hello, Pengguna 👋'), findsOneWidget);
+    expect(find.text('Record income to get started'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('home_greeting_date'))).data,
+      contains('Nov'),
+    );
   });
 }

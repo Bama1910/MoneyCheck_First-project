@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
+import '../utils/date_formats.dart';
 import 'package:intl/intl.dart';
 
 import '../models/transaction.dart';
 import '../models/transaction_category.dart';
 import '../theme/app_theme.dart';
-import '../utils/date_formats.dart';
 import '../utils/thousands_separator_formatter.dart';
 
 class AddTransactionScreen extends StatefulWidget {
@@ -26,7 +28,7 @@ class AddTransactionScreen extends StatefulWidget {
 class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final _formKey = GlobalKey<FormState>();
   final NumberFormat _currency =
-      NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+      appCurrency();
   late final TextEditingController _titleController;
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
@@ -117,7 +119,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: TText(title)),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -147,7 +149,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      TText(
                         _isIncome ? 'Sumber Pemasukan' : 'Kelompok Pengeluaran',
                         style: const TextStyle(
                           fontSize: 13,
@@ -155,7 +157,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      TText(
                         _isIncome
                             ? 'Uang masuk akan menambah sisa saldo.'
                             : 'Pengeluaran akan mengurangi sisa saldo bulan ini.',
@@ -187,9 +189,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   key: const Key('title_field'),
                   controller: _titleController,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Judul catatan',
-                    hintText: 'Contoh: Makan siang',
+                  decoration: InputDecoration(
+                    labelText: t('Judul catatan'),
+                    hintText: t('Contoh: Makan siang'),
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? 'Judul wajib diisi'
@@ -205,8 +207,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   controller: _noteController,
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Catatan (opsional)',
+                  decoration: InputDecoration(
+                    labelText: t('Catatan (opsional)'),
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -215,7 +217,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   key: const Key('save_transaction_button'),
                   onPressed: _save,
                   icon: const Icon(Icons.check_rounded),
-                  label: Text(isEdit ? 'Simpan Perubahan' : 'Simpan Catatan'),
+                  label: TText(isEdit ? 'Simpan Perubahan' : 'Simpan Catatan'),
                 ),
                 const SizedBox(height: 24),
               ],
@@ -301,7 +303,7 @@ class _TypeToggle extends StatelessWidget {
                 color: selected ? color : AppColors.textSecondary,
               ),
               const SizedBox(width: 6),
-              Text(
+              TText(
                 label,
                 style: TextStyle(
                   fontSize: 13,
@@ -350,7 +352,7 @@ class _AmountCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TText(
             isIncome ? 'Jumlah uang masuk' : 'Jumlah pengeluaran',
             style: const TextStyle(
               fontSize: 12,
@@ -362,7 +364,7 @@ class _AmountCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
+              TText(
                 'Rp',
                 style: TextStyle(
                   fontSize: 22,
@@ -430,7 +432,7 @@ class _AmountCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
+                    child: TText(
                       preview < 0
                           ? 'Melebihi saldo: ${currency.format(preview)}'
                           : 'Sisa saldo jadi ${currency.format(preview)}',
@@ -489,7 +491,7 @@ class _CategoryChoice extends StatelessWidget {
               color: selected ? category.color : AppColors.textSecondary,
             ),
             const SizedBox(width: 6),
-            Text(
+            TText(
               category.name,
               style: TextStyle(
                 fontSize: 12.5,
@@ -540,7 +542,7 @@ class _DateTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    TText(
                       'Tanggal',
                       style: TextStyle(
                         fontSize: 11,
@@ -548,7 +550,7 @@ class _DateTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    TText(
                       label,
                       style: const TextStyle(
                         fontSize: 14,

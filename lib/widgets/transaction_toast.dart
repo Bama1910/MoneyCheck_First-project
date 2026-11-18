@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/translated_text.dart';
 
 import '../models/transaction_receipt.dart';
 import '../theme/app_theme.dart';
@@ -49,7 +50,7 @@ void showTransactionToast(BuildContext context, TransactionReceipt receipt) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                TText(
                   receipt.type,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -60,7 +61,7 @@ void showTransactionToast(BuildContext context, TransactionReceipt receipt) {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                TText(
                   receipt.formattedAmount,
                   style: const TextStyle(
                     fontSize: 14,
@@ -73,7 +74,7 @@ void showTransactionToast(BuildContext context, TransactionReceipt receipt) {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
-                      child: Text(
+                      child: TText(
                         receipt.reference,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -83,14 +84,14 @@ void showTransactionToast(BuildContext context, TransactionReceipt receipt) {
                         ),
                       ),
                     ),
-                    const Text(
+                    TText(
                       ' • ',
                       style: TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const Text(
+                    TText(
                       'Berhasil',
                       style: TextStyle(
                         fontSize: 10.5,

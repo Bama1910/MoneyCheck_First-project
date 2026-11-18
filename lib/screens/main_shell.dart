@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../l10n/app_language.dart';
+import '../l10n/translated_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -26,15 +28,11 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   final StorageService _storage = StorageService();
-  final NumberFormat _currency = NumberFormat.currency(
-    locale: 'id_ID',
-    symbol: 'Rp ',
-    decimalDigits: 0,
-  );
+  final NumberFormat _currency = appCurrency();
 
   List<Transaction> _transactions = [];
   Map<String, double> _adjustments = {};
-  SpendingLimits _limits = const SpendingLimits();
+  SpendingLimits _limits = SpendingLimits();
   String _userName = 'Pengguna';
   Uint8List? _profileImage;
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
@@ -83,7 +81,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final now = DateTime.now();
     final nextMidnight = DateTime(now.year, now.month, now.day + 1);
     _periodTimer = Timer(
-      nextMidnight.difference(now) + const Duration(seconds: 1),
+      nextMidnight.difference(now) + Duration(seconds: 1),
       () {
         _handlePeriodBoundary();
         _schedulePeriodTick();
@@ -172,7 +170,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       now.month,
       now.day,
     ).subtract(Duration(days: now.weekday - 1));
-    final end = start.add(const Duration(days: 7));
+    final end = start.add(Duration(days: 7));
     return _transactions
         .where(
           (tx) =>
@@ -203,8 +201,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Sisa saldo dikoreksi ke ${_currency.format(target)}'),
-        duration: const Duration(seconds: 2),
+        content: TText('Sisa saldo dikoreksi ke ${_currency.format(target)}'),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -216,12 +214,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
+        content: TText(
           limits.isConfigured
               ? 'Batas pengeluaran diperbarui'
               : 'Pengingat batas pengeluaran dinonaktifkan',
         ),
-        duration: const Duration(seconds: 2),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -258,7 +256,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Nama berhasil diperbarui')));
+    ).showSnackBar(SnackBar(content: TText('Nama berhasil diperbarui')));
   }
 
   /// Membuka galeri untuk memilih foto profil baru.
@@ -280,11 +278,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Foto profil diperbarui')));
+      ).showSnackBar(SnackBar(content: TText('Foto profil diperbarui')));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal membuka galeri. Coba lagi.')),
+        SnackBar(content: TText('Gagal membuka galeri. Coba lagi.')),
       );
     }
   }
@@ -294,7 +292,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     await _storage.saveProfileImage(null);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Foto profil dihapus')));
+        .showSnackBar(SnackBar(content: TText('Foto profil dihapus')));
   }
 
   Future<void> _openForm({Transaction? existing, bool? isIncome}) async {
@@ -352,7 +350,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('"${tx.title}" berhasil dihapus')));
+    ).showSnackBar(SnackBar(content: TText('"${tx.title}" berhasil dihapus')));
   }
 
   Future<void> _resetData() async {
@@ -360,23 +358,23 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus semua data?'),
-        content: const Text(
+        title: TText('Hapus semua data?'),
+        content: TText(
           'Seluruh catatan transaksi, koreksi saldo, batas pengeluaran, dan '
           'nama profil akan dihapus permanen dan tidak bisa dikembalikan.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: TText('Batal'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.expense,
-              minimumSize: const Size(0, 40),
+              minimumSize: Size(0, 40),
             ),
-            child: const Text('Hapus'),
+            child: TText('Hapus'),
           ),
         ],
       ),
@@ -385,7 +383,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     setState(() {
       _transactions = [];
       _adjustments = {};
-      _limits = const SpendingLimits();
+      _limits = SpendingLimits();
       _userName = 'Pengguna';
       _profileImage = null;
       _selectedDate = DateUtils.dateOnly(DateTime.now());
@@ -398,7 +396,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Semua data telah dihapus')));
+    ).showSnackBar(SnackBar(content: TText('Semua data telah dihapus')));
   }
 
   @override
@@ -463,26 +461,26 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (value) => setState(() => _index = value),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded),
-              label: 'Beranda',
+              label: t('Beranda'),
             ),
             NavigationDestination(
               icon: Icon(Icons.history_outlined),
               selectedIcon: Icon(Icons.history_rounded),
-              label: 'Riwayat',
+              label: t('Riwayat'),
             ),
             NavigationDestination(
               icon: Icon(Icons.bar_chart_outlined),
               selectedIcon: Icon(Icons.bar_chart_rounded),
-              label: 'Statistik',
+              label: t('Statistik'),
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profil',
+              label: t('Profil'),
             ),
           ],
         ),

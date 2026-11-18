@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import '../l10n/translated_text.dart';
+import '../utils/date_formats.dart';
 
 import '../theme/app_theme.dart';
-import '../utils/date_formats.dart';
 
 /// Pemilih bulan yang dipakai bersama oleh Beranda dan Statistik.
 ///
@@ -50,8 +50,8 @@ class MonthSelector extends StatelessWidget {
                 tooltip: 'Bulan sebelumnya',
               ),
               Expanded(
-                child: Text(
-                  DateFormat('MMMM yyyy', 'id_ID').format(month),
+                child: TText(
+                  monthYear(month),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
@@ -97,7 +97,7 @@ class MonthSelector extends StatelessWidget {
                       Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
+                          child: TText(
                             fullDate(selectedDate),
                             maxLines: 1,
                             style: const TextStyle(

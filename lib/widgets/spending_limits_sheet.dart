@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/translated_text.dart';
 
 import '../models/spending_limits.dart';
 import '../theme/app_theme.dart';
@@ -87,7 +88,7 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    SizedBox(height: 18),
                     Row(
                       children: [
                         Container(
@@ -102,12 +103,12 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                             color: Color(0xFFB07D1A),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        SizedBox(width: 12),
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              TText(
                                 'Batas Pengeluaran',
                                 style: TextStyle(
                                   fontSize: 17,
@@ -115,7 +116,7 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                                 ),
                               ),
                               SizedBox(height: 2),
-                              Text(
+                              TText(
                                 'Pengingat mingguan & bulanan',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -127,28 +128,28 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _LimitField(
                       fieldKey: const Key('weekly_limit_field'),
                       label: 'Batas mingguan',
                       hint: 'Contoh: 500.000',
                       controller: _weekly,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     _LimitField(
                       fieldKey: const Key('monthly_limit_field'),
                       label: 'Batas bulanan',
                       hint: 'Contoh: 3.000.000',
                       controller: _monthly,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AppColors.accentTint,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Row(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
@@ -158,7 +159,7 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                           ),
                           SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: TText(
                               'Peringatan muncul saat pengeluaran mencapai '
                               '80% dari batas. Batas dipakai ulang otomatis '
                               'setiap minggu/bulan; kosongkan kolom untuk '
@@ -179,7 +180,7 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                       child: FilledButton(
                         key: const Key('save_limits_button'),
                         onPressed: _save,
-                        child: const Text('Simpan Batas'),
+                        child: TText('Simpan Batas'),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -187,7 +188,7 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                       width: double.infinity,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Batal'),
+                        child: TText('Batal'),
                       ),
                     ),
                   ],
@@ -226,7 +227,7 @@ class _LimitField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          TText(
             label,
             style: const TextStyle(
               fontSize: 12,
@@ -237,7 +238,7 @@ class _LimitField extends StatelessWidget {
           const SizedBox(height: 2),
           Row(
             children: [
-              const Text(
+              TText(
                 'Rp',
                 style: TextStyle(
                   fontSize: 18,
