@@ -7,9 +7,11 @@ import '../l10n/translated_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../models/limit_period_record.dart';
 import '../models/pocket.dart';
 import '../models/spending_limits.dart';
 import '../models/transaction.dart';
+import '../models/transaction_category.dart';
 import '../models/transaction_receipt.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -18,6 +20,7 @@ import '../widgets/transfer_sheet.dart';
 import 'add_transaction_screen.dart';
 import 'history_screen.dart';
 import 'home_screen.dart';
+import 'limit_history_screen.dart';
 import 'profile_screen.dart';
 import 'statistics_screen.dart';
 
@@ -36,6 +39,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Map<String, double> _adjustments = {};
   List<Pocket> _pockets = List<Pocket>.from(defaultPockets);
   SpendingLimits _limits = SpendingLimits();
+  List<LimitPeriodRecord> _limitHistory = [];
+  DateTime? _limitTrackingStart;
   String _userName = 'Pengguna';
   Uint8List? _profileImage;
   DateTime _selectedDate = DateUtils.dateOnly(DateTime.now());
@@ -111,6 +116,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       }
       _trackedToday = now;
     });
+    // Arsipkan periode yang baru saja selesai agar pengingat kembali ke nol
+    // tetapi riwayatnya tetap tersimpan.
+    _syncLimitHistory();
   }
 
   Future<void> _load() async {
@@ -121,6 +129,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _storage.loadUserName(),
       _storage.loadProfileImage(),
       _storage.loadPockets(),
+      _storage.loadLimitHistory(),
+      _storage.loadLimitTrackingStart(),
     ]);
     var items = results[0] as List<Transaction>;
     final adjustments = results[1] as Map<String, double>;
@@ -128,6 +138,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final savedName = results[3] as String?;
     final profileImage = results[4] as Uint8List?;
     final pockets = results[5] as List<Pocket>;
+    final limitHistory = results[6] as List<LimitPeriodRecord>;
+    final limitTrackingStart = results[7] as DateTime?;
     // Saldo awal versi lama dipindahkan menjadi catatan pemasukan supaya
     // saldo bulanan hanya berasal dari uang yang dicatat pengguna.
     items = await _storage.migrateLegacyBudgets(items);
@@ -141,8 +153,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           : savedName;
       _profileImage = profileImage;
       _pockets = pockets;
+      _limitHistory = limitHistory;
+      _limitTrackingStart = limitTrackingStart;
       _loading = false;
     });
+    // Lengkapi arsip periode yang terlewat saat aplikasi tidak dibuka.
+    await _syncLimitHistory();
   }
 
   List<Transaction> get _monthTransactions => _transactions
@@ -167,21 +183,128 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     return _month.year == now.year && _month.month == now.month;
   }
 
-  /// Total pengeluaran pada minggu berjalan (Senin–Minggu).
+  /// Total belanja **makan** pada minggu berjalan (Senin–Minggu).
+  ///
+  /// Pengingat batas hanya memantau kategori Makan; kategori lain (gaya hidup,
+  /// hiburan, transportasi, kebutuhan, lainnya) tidak dihitung.
   double get _weekExpense {
-    final now = DateTime.now();
-    final start = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).subtract(Duration(days: now.weekday - 1));
-    final end = start.add(Duration(days: 7));
+    final start = _weekStartOf(DateTime.now());
+    return _foodExpenseBetween(start, start.add(const Duration(days: 7)));
+  }
+
+  /// Awal minggu (Senin) untuk [date].
+  DateTime _weekStartOf(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    return day.subtract(Duration(days: day.weekday - 1));
+  }
+
+  /// Awal bulan untuk [date].
+  DateTime _monthStartOf(DateTime date) => DateTime(date.year, date.month);
+
+  /// Total belanja **makan** pada rentang [start] (inklusif) sampai [end]
+  /// (eksklusif).
+  ///
+  /// Hanya kategori Makan (termasuk kategori lama "Makan & Minum") yang
+  /// dihitung, sesuai pengingat batas belanja makan.
+  double _foodExpenseBetween(DateTime start, DateTime end) {
     return _transactions
         .where(
           (tx) =>
-              !tx.isIncome && !tx.date.isBefore(start) && tx.date.isBefore(end),
+              !tx.isIncome &&
+              expenseGroupOf(tx.category) == 'Makan' &&
+              !tx.date.isBefore(start) &&
+              tx.date.isBefore(end),
         )
         .fold(0.0, (sum, tx) => sum + tx.amount);
+  }
+
+  /// Total belanja makan pada bulan yang sedang dilihat.
+  double get _foodExpense =>
+      _foodExpenseBetween(_month, DateTime(_month.year, _month.month + 1));
+
+  /// Menyimpan periode batas pengeluaran yang sudah selesai ke riwayat.
+  ///
+  /// Pemakaian periode berjalan selalu dihitung ulang dari transaksi, jadi
+  /// otomatis kembali ke nol ketika minggu/bulan baru dimulai. Fungsi ini
+  /// mengarsipkan periode yang sudah lewat agar hasilnya bisa dilihat di
+  /// halaman Riwayat Batas Pengeluaran.
+  Future<void> _syncLimitHistory() async {
+    if (!_limits.isConfigured) return;
+
+    final now = DateTime.now();
+    final weekStart = _weekStartOf(now);
+    final monthStart = _monthStartOf(now);
+
+    final DateTime tracking;
+    if (_limitTrackingStart == null) {
+      // Mulai melacak dari periode berjalan (yang paling akhir dari awal
+      // minggu/bulan). Periode sebelum fitur ini aktif tidak diarsipkan agar
+      // tidak menampilkan data yang menyesatkan.
+      tracking = weekStart.isAfter(monthStart) ? weekStart : monthStart;
+      _limitTrackingStart = tracking;
+      await _storage.saveLimitTrackingStart(tracking);
+    } else {
+      tracking = _limitTrackingStart!;
+    }
+
+    final existing = _limitHistory.map((record) => record.id).toSet();
+    final additions = <LimitPeriodRecord>[];
+
+    if (_limits.hasMonthly) {
+      var cursor = DateTime(tracking.year, tracking.month);
+      while (cursor.isBefore(monthStart)) {
+        final end = DateTime(cursor.year, cursor.month + 1);
+        final id =
+            'monthly-${cursor.year}-'
+            '${cursor.month.toString().padLeft(2, '0')}';
+        if (!existing.contains(id)) {
+          additions.add(
+            LimitPeriodRecord(
+              id: id,
+              type: LimitPeriodType.monthly,
+              start: cursor,
+              end: end,
+              limit: _limits.monthly,
+              spent: _foodExpenseBetween(cursor, end),
+              archivedAt: now,
+            ),
+          );
+        }
+        cursor = end;
+      }
+    }
+
+    if (_limits.hasWeekly) {
+      var cursor = _weekStartOf(tracking);
+      while (cursor.isBefore(weekStart)) {
+        final end = cursor.add(const Duration(days: 7));
+        final id =
+            'weekly-${cursor.year}-'
+            '${cursor.month.toString().padLeft(2, '0')}-'
+            '${cursor.day.toString().padLeft(2, '0')}';
+        if (!existing.contains(id)) {
+          additions.add(
+            LimitPeriodRecord(
+              id: id,
+              type: LimitPeriodType.weekly,
+              start: cursor,
+              end: end,
+              limit: _limits.weekly,
+              spent: _foodExpenseBetween(cursor, end),
+              archivedAt: now,
+            ),
+          );
+        }
+        cursor = end;
+      }
+    }
+
+    if (additions.isEmpty) return;
+    final merged = [..._limitHistory, ...additions]
+      ..sort((a, b) => b.end.compareTo(a.end));
+    if (!mounted) return;
+    setState(() => _limitHistory = merged);
+    await _storage.saveLimitHistory(merged);
   }
 
   /// Sisa saldo bulan ini: uang masuk - pengeluaran + koreksi.
@@ -216,6 +339,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Future<void> _updateLimits(SpendingLimits limits) async {
     setState(() => _limits = limits);
     await _storage.saveLimits(limits);
+    if (limits.isConfigured) {
+      // Saat batas pertama kali diaktifkan, mulai lacak periode berjalan.
+      await _syncLimitHistory();
+    } else {
+      // Saat pengingat dimatikan, jangan arsipkan celah periode tanpa batas.
+      _limitTrackingStart = null;
+      await _storage.saveLimitTrackingStart(null);
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -225,6 +356,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               : 'Pengingat batas pengeluaran dinonaktifkan',
         ),
         duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  /// Membuka halaman riwayat batas pengeluaran.
+  Future<void> _openLimitHistory() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LimitHistoryScreen(
+          records: _limitHistory,
+          transactions: _transactions,
+          limits: _limits,
+          currency: _currency,
+        ),
       ),
     );
   }
@@ -452,12 +597,16 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _userName = 'Pengguna';
       _profileImage = null;
       _pockets = List<Pocket>.from(defaultPockets);
+      _limitHistory = [];
+      _limitTrackingStart = null;
       _selectedDate = DateUtils.dateOnly(DateTime.now());
     });
     await _persist();
     await _storage.savePockets(_pockets);
     await _storage.saveAdjustments(_adjustments);
     await _storage.saveLimits(_limits);
+    await _storage.saveLimitHistory(const []);
+    await _storage.saveLimitTrackingStart(null);
     await _storage.saveUserName(_userName);
     await _storage.saveProfileImage(null);
     if (!mounted) return;
@@ -483,6 +632,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             adjustment: _adjustment,
             income: _income,
             expense: _expense,
+            foodExpense: _foodExpense,
             balance: _balance,
             userName: _userName,
             profileImage: _profileImage,
@@ -500,6 +650,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             showWeekly: _isCurrentMonth,
             limits: _limits,
             onUpdateLimits: _updateLimits,
+            onOpenLimitHistory: _openLimitHistory,
             pockets: _pockets,
             onTransfer: _openTransfer,
           ),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/limit_period_record.dart';
 import '../models/pocket.dart';
 import '../models/spending_limits.dart';
 import '../models/transaction.dart';
@@ -18,6 +19,8 @@ class StorageService {
   static const _budgetKey = 'monthly_budgets';
   static const _adjustmentKey = 'balance_adjustments';
   static const _limitKey = 'spending_limits';
+  static const _limitHistoryKey = 'limit_period_history';
+  static const _limitTrackingKey = 'limit_period_tracking_start';
   static const _userNameKey = 'user_name';
   static const _profileImageKey = 'profile_image';
   static const _pocketKey = 'pocket_balances';
@@ -138,6 +141,52 @@ class StorageService {
     await prefs.setString(_limitKey, jsonEncode(limits.toJson()));
   }
 
+  /// Riwayat periode batas pengeluaran yang sudah selesai (mingguan/bulanan).
+  Future<List<LimitPeriodRecord>> loadLimitHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_limitHistoryKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      final items =
+          list
+              .whereType<Map<String, dynamic>>()
+              .map(LimitPeriodRecord.fromJson)
+              .toList()
+            ..sort((a, b) => b.end.compareTo(a.end));
+      return items;
+    } on FormatException {
+      return [];
+    }
+  }
+
+  Future<void> saveLimitHistory(List<LimitPeriodRecord> records) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _limitHistoryKey,
+      jsonEncode(records.map((r) => r.toJson()).toList()),
+    );
+  }
+
+  /// Kapan mulai melacak riwayat batas pengeluaran.
+  ///
+  /// Dipakai agar periode lama yang belum punya batas tidak ikut diarsipkan.
+  Future<DateTime?> loadLimitTrackingStart() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_limitTrackingKey);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  Future<void> saveLimitTrackingStart(DateTime? start) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (start == null) {
+      await prefs.remove(_limitTrackingKey);
+      return;
+    }
+    await prefs.setString(_limitTrackingKey, start.toIso8601String());
+  }
+
   Future<String?> loadUserName() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_userNameKey);
@@ -200,7 +249,8 @@ class StorageService {
               id: 'pocket_${entry.key}',
               name: entry.key.toString(),
               icon: defaultPockets[index % defaultPockets.length].icon,
-              color: AppPocketColors.palette[index % AppPocketColors.palette.length],
+              color: AppPocketColors
+                  .palette[index % AppPocketColors.palette.length],
               balance: (entry.value as num).toDouble(),
             ),
           );

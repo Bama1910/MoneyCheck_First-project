@@ -27,6 +27,9 @@ class HomeScreen extends StatefulWidget {
   final double adjustment;
   final double income;
   final double expense;
+
+  /// Total belanja kategori Makan bulan ini (dasar pengingat batas).
+  final double foodExpense;
   final double balance;
   final String userName;
   final Uint8List? profileImage;
@@ -44,6 +47,7 @@ class HomeScreen extends StatefulWidget {
   final bool showWeekly;
   final SpendingLimits limits;
   final Future<void> Function(SpendingLimits limits) onUpdateLimits;
+  final VoidCallback onOpenLimitHistory;
   final List<Pocket> pockets;
   final VoidCallback onTransfer;
 
@@ -55,6 +59,7 @@ class HomeScreen extends StatefulWidget {
     required this.adjustment,
     required this.income,
     required this.expense,
+    required this.foodExpense,
     required this.balance,
     required this.userName,
     required this.profileImage,
@@ -72,6 +77,7 @@ class HomeScreen extends StatefulWidget {
     required this.showWeekly,
     required this.limits,
     required this.onUpdateLimits,
+    required this.onOpenLimitHistory,
     required this.pockets,
     required this.onTransfer,
   });
@@ -256,8 +262,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final hasTransactions = widget.transactions.isNotEmpty;
     final expenseCount = widget.transactions.where((tx) => !tx.isIncome).length;
     final incomeCount = widget.transactions.where((tx) => tx.isIncome).length;
+    // Pengingat batas hanya memantau belanja kategori Makan.
     final monthlyStatus = SpendingLimitStatus(
-      spent: widget.expense,
+      spent: widget.foodExpense,
       limit: widget.limits.monthly,
     );
     final weeklyStatus = SpendingLimitStatus(
@@ -347,6 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     showWeekly: showWeekly,
                     currency: _currency,
                     onEdit: _openLimits,
+                    onOpenHistory: widget.onOpenLimitHistory,
                   ),
                 ),
                 if (!hasTransactions)
@@ -1244,13 +1252,14 @@ class _LimitAlertBanner extends StatelessWidget {
   Widget _message(String label, SpendingLimitStatus status) {
     if (status.level == SpendingAlertLevel.exceeded) {
       return TText(
-        'Batas pengeluaran $label terlampaui '
+        'Batas belanja makan $label terlampaui '
         '${currency.format(-status.remaining)}.',
         style: const TextStyle(fontSize: 12, height: 1.4),
       );
     }
     return TText(
-      'Pengeluaran $label sudah ${(status.ratio * 100).round()}% dari batas. '
+      'Belanja makan $label sudah '
+      '${(status.ratio * 100).round()}% dari batas. '
       'Sisa ${currency.format(status.remaining)}.',
       style: const TextStyle(fontSize: 12, height: 1.4),
     );
@@ -1321,6 +1330,7 @@ class _LimitsCard extends StatelessWidget {
   final bool showWeekly;
   final NumberFormat currency;
   final VoidCallback onEdit;
+  final VoidCallback onOpenHistory;
 
   const _LimitsCard({
     required this.monthlyStatus,
@@ -1328,6 +1338,7 @@ class _LimitsCard extends StatelessWidget {
     required this.showWeekly,
     required this.currency,
     required this.onEdit,
+    required this.onOpenHistory,
   });
 
   bool get _configured =>
@@ -1370,6 +1381,22 @@ class _LimitsCard extends StatelessWidget {
                 ),
               ),
               IconButton(
+                key: const Key('limit_history_button'),
+                onPressed: onOpenHistory,
+                icon: const Icon(Icons.history_rounded, size: 17),
+                color: AppColors.textSecondary,
+                tooltip: 'Riwayat batas pengeluaran',
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.bg,
+                  minimumSize: const Size(30, 30),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
                 key: const Key('edit_limits_button'),
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined, size: 17),
@@ -1386,11 +1413,16 @@ class _LimitsCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          TText(
+            'Hanya belanja kategori Makan yang dihitung.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
           if (!_configured) ...[
             const SizedBox(height: 6),
             TText(
-              'Tetapkan batas mingguan dan bulanan untuk mendapat peringatan '
-              'saat pengeluaran mendekati maksimal.',
+              'Tetapkan batas belanja makan mingguan dan bulanan untuk '
+              'mendapat peringatan saat pengeluaran mendekati maksimal.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
@@ -1454,6 +1486,24 @@ class _LimitsCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: const Key('open_limit_history_button'),
+                onPressed: onOpenHistory,
+                icon: const Icon(Icons.history_rounded, size: 16),
+                label: TText('Riwayat Batas'),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
           ],
         ],

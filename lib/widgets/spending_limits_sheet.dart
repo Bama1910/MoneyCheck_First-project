@@ -160,9 +160,10 @@ class _SpendingLimitsSheetState extends State<SpendingLimitsSheet> {
                           SizedBox(width: 8),
                           Expanded(
                             child: TText(
-                              'Peringatan muncul saat pengeluaran mencapai '
-                              '80% dari batas. Batas dipakai ulang otomatis '
-                              'setiap minggu/bulan; kosongkan kolom untuk '
+                              'Pengingat hanya menghitung belanja kategori '
+                              'Makan. Peringatan muncul saat mencapai 80% '
+                              'dari batas, dan batas dipakai ulang otomatis '
+                              'setiap minggu/bulan. Kosongkan kolom untuk '
                               'menonaktifkan.',
                               style: TextStyle(
                                 fontSize: 11.5,

@@ -674,7 +674,7 @@ void main() {
           title: 'Belanja',
           amount: 850000,
           isIncome: false,
-          category: 'Kebutuhan',
+          category: 'Makan',
         ),
       ]),
     });
@@ -684,7 +684,7 @@ void main() {
 
     expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
     expect(
-      find.textContaining('Pengeluaran bulanan sudah 85% dari batas'),
+      find.textContaining('Belanja makan bulanan sudah 85% dari batas'),
       findsOneWidget,
     );
   });
@@ -708,7 +708,7 @@ void main() {
           title: 'Belanja besar',
           amount: 1200000,
           isIncome: false,
-          category: 'Kebutuhan',
+          category: 'Makan',
         ),
       ]),
     });
@@ -717,7 +717,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
-    expect(find.textContaining('Pengeluaran melewati batas'), findsOneWidget);
+    expect(
+      find.textContaining('Batas belanja makan bulanan terlampaui'),
+      findsOneWidget,
+    );
     expect(find.textContaining('terlampaui Rp 200.000'), findsOneWidget);
   });
 
@@ -750,9 +753,117 @@ void main() {
 
     expect(find.byKey(Key('limit_alert_banner')), findsOneWidget);
     expect(
-      find.textContaining('Pengeluaran mingguan sudah 90% dari batas'),
+      find.textContaining('Belanja makan mingguan sudah 90% dari batas'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Pengingat limit hanya menghitung kategori Makan', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'spending_limits': jsonEncode({'weekly': 0.0, 'monthly': 1000000.0}),
+      'transactions': jsonEncode([
+        _tx(
+          id: 'seed-income',
+          title: 'Uang bulanan',
+          amount: 3000000,
+          isIncome: true,
+          category: 'Gaji',
+        ),
+        // Kategori di bawah ini tidak boleh memicu pengingat limit belanja.
+        _tx(
+          id: 'gaya-hidup',
+          title: 'Baju',
+          amount: 400000,
+          isIncome: false,
+          category: 'Gaya Hidup',
+        ),
+        _tx(
+          id: 'hiburan',
+          title: 'Nonton',
+          amount: 300000,
+          isIncome: false,
+          category: 'Hiburan',
+        ),
+        _tx(
+          id: 'transportasi',
+          title: 'Bensin',
+          amount: 300000,
+          isIncome: false,
+          category: 'Transportasi',
+        ),
+        _tx(
+          id: 'kebutuhan',
+          title: 'Sewa',
+          amount: 200000,
+          isIncome: false,
+          category: 'Kebutuhan',
+        ),
+        _tx(
+          id: 'lainnya',
+          title: 'Lain-lain',
+          amount: 200000,
+          isIncome: false,
+          category: 'Lainnya',
+        ),
+        _tx(
+          id: 'makan',
+          title: 'Makan siang',
+          amount: 100000,
+          isIncome: false,
+          category: 'Makan',
+        ),
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    // Total pengeluaran 1,5 jt, tapi yang dihitung limit hanya Rp 100.000.
+    expect(find.byKey(Key('limit_alert_banner')), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.byKey(Key('edit_limits_button')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Hanya belanja kategori Makan yang dihitung.'),
+      findsOneWidget,
+    );
+    expect(find.text('Rp 100.000 / Rp 1.000.000'), findsWidgets);
+  });
+
+  testWidgets('Input Hiburan lewat form tidak menambah pemakaian limit', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'spending_limits': jsonEncode({'weekly': 0.0, 'monthly': 1000000.0}),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('add_expense_button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('title_field')), 'Nonton');
+    await tester.enterText(find.byKey(const Key('amount_field')), '900000');
+    await tester.tap(find.text('Hiburan').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save_transaction_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('limit_alert_banner')), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('edit_limits_button')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Rp 0 / Rp 1.000.000'), findsOneWidget);
   });
 
   testWidgets('Batas tetap tersimpan dan pemakaian reset saat ganti bulan', (
@@ -774,7 +885,7 @@ void main() {
           title: 'Belanja',
           amount: 850000,
           isIncome: false,
-          category: 'Kebutuhan',
+          category: 'Makan',
         ),
       ]),
     });
@@ -814,6 +925,113 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('spending_limits') ?? '';
     expect(raw, contains('1000000'));
+  });
+
+  testWidgets('Riwayat batas pengeluaran menampilkan periode berjalan', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'spending_limits': jsonEncode({'weekly': 0.0, 'monthly': 1000000.0}),
+      'transactions': jsonEncode([
+        _tx(
+          id: 'seed-income',
+          title: 'Uang bulanan',
+          amount: 2000000,
+          isIncome: true,
+          category: 'Gaji',
+        ),
+        _tx(
+          id: 'seed-1',
+          title: 'Belanja',
+          amount: 850000,
+          isIncome: false,
+          category: 'Makan',
+        ),
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(Key('limit_history_button')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(Key('limit_history_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('limit_history_page')), findsOneWidget);
+    expect(find.text('Periode berjalan'), findsOneWidget);
+    expect(find.text('Berjalan'), findsOneWidget);
+    expect(find.text('Rp 850.000 / Rp 1.000.000'), findsWidgets);
+    expect(find.text('Mendekati'), findsWidgets);
+  });
+
+  testWidgets('Periode batas yang selesai diarsipkan ke riwayat', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    final now = DateTime.now();
+    final prevMonth = DateTime(now.year, now.month - 1);
+    final prevMonthId =
+        'monthly-${prevMonth.year}-'
+        '${prevMonth.month.toString().padLeft(2, '0')}';
+
+    SharedPreferences.setMockInitialValues({
+      'spending_limits': jsonEncode({'weekly': 0.0, 'monthly': 1000000.0}),
+      'limit_period_tracking_start': prevMonth.toIso8601String(),
+      'transactions': jsonEncode([
+        {
+          'id': 'seed-income',
+          'title': 'Uang bulanan',
+          'amount': 2000000.0,
+          'isIncome': true,
+          'date': DateTime(
+            prevMonth.year,
+            prevMonth.month,
+            5,
+          ).toIso8601String(),
+          'note': null,
+          'category': 'Gaji',
+        },
+        {
+          'id': 'seed-1',
+          'title': 'Belanja bulan lalu',
+          'amount': 850000.0,
+          'isIncome': false,
+          'date': DateTime(
+            prevMonth.year,
+            prevMonth.month,
+            15,
+          ).toIso8601String(),
+          'note': null,
+          'category': 'Makan',
+        },
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    // Arsip periode bulan lalu dibuat otomatis saat aplikasi dimuat.
+    final prefs = await SharedPreferences.getInstance();
+    final history = prefs.getString('limit_period_history') ?? '';
+    expect(history, contains(prevMonthId));
+
+    await tester.scrollUntilVisible(
+      find.byKey(Key('limit_history_button')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(Key('limit_history_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('limit_history_page')), findsOneWidget);
+    expect(find.byKey(Key('limit_record_$prevMonthId')), findsOneWidget);
+    expect(find.text('Rp 850.000 / Rp 1.000.000'), findsWidgets);
+    expect(find.text('Mendekati'), findsWidgets);
   });
 
   testWidgets('Riwayat menampilkan pengeluaran per kategori dengan tanggal', (

@@ -171,6 +171,13 @@ const Map<String, String> _translations = {
       'Set weekly and monthly limits to get alerts when spending approaches the maximum.',
   'Peringatan muncul saat pengeluaran mencapai 80% dari batas. Batas dipakai ulang otomatis setiap minggu/bulan; kosongkan kolom untuk menonaktifkan.':
       'Alerts appear when spending reaches 80% of the limit. Limits renew automatically each week/month; leave a field empty to disable.',
+  'Pengingat hanya menghitung belanja kategori Makan. Peringatan muncul saat mencapai 80% dari batas, dan batas dipakai ulang otomatis setiap minggu/bulan. Kosongkan kolom untuk menonaktifkan.':
+      'The reminder only counts Food category spending. Alerts appear at 80% of the limit, and limits renew automatically each week/month. Leave a field empty to disable.',
+  'Hanya belanja kategori Makan yang dihitung.':
+      'Only Food category spending is counted.',
+  'Tetapkan batas belanja makan mingguan dan bulanan untuk mendapat peringatan saat pengeluaran mendekati maksimal.':
+      'Set weekly and monthly food spending limits to get alerts when spending approaches the maximum.',
+  'Pengingat belanja makan': 'Food spending reminders',
   'Batas otomatis berlaku lagi setiap minggu dan bulan.':
       'Limits automatically renew every week and month.',
   'Batas mingguan dipantau pada bulan berjalan.':
@@ -181,6 +188,16 @@ const Map<String, String> _translations = {
       'Spending limit reminders disabled',
   'Pengeluaran mendekati batas': 'Spending is near the limit',
   'Pengeluaran melewati batas': 'Spending exceeded the limit',
+  'Riwayat Batas Pengeluaran': 'Spending Limit History',
+  'Riwayat Batas': 'Limit History',
+  'Periode berjalan': 'Current period',
+  'Berjalan': 'In progress',
+  'Aman': 'Safe',
+  'Mendekati': 'Near',
+  'Melewati': 'Exceeded',
+  'Belum ada riwayat batas': 'No limit history yet',
+  'Riwayat akan muncul setelah satu minggu atau bulan selesai.':
+      'History appears after a week or month ends.',
 
   // Edit sisa saldo
   'Simpan Koreksi': 'Save Adjustment',
@@ -285,6 +302,9 @@ const Map<String, String> _patterns = {
   ' terlampaui ': ' exceeded by ',
   'Pengeluaran bulanan sudah ': 'Monthly spending is ',
   'Pengeluaran mingguan sudah ': 'Weekly spending is ',
+  'Batas belanja makan ': 'Food spending limit ',
+  'Belanja makan ': 'Food spending ',
+  ' sudah ': ' is ',
   '% dari batas. ': '% of the limit. ',
   'Mendekati batas • sisa ': 'Near limit, remaining ',
   'Melewati batas ': 'Over limit by ',
