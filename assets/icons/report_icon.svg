@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ikon Laporan Keuangan MoneyCheck">
+  <title>Laporan / Catatan Keuangan</title>
+  <desc>Badge lingkaran biru dengan nota putih berlipat pojok, badge Rp, empat baris rincian, dan grafik naik.</desc>
+
+  <!-- Lingkaran badge -->
+  <circle cx="256" cy="256" r="240" fill="#0060AF"/>
+  <circle cx="256" cy="256" r="210" fill="#D9ECF8"/>
+
+  <!-- Bayangan kertas -->
+  <path transform="translate(0 10)" fill="#0060AF" opacity="0.12"
+        d="M178 108 H308 L356 156 V378 A22 22 0 0 1 334 400 H178 A22 22 0 0 1 156 378 V130 A22 22 0 0 1 178 108 Z"/>
+
+  <!-- Kertas / nota -->
+  <path fill="#FFFFFF"
+        d="M178 108 H308 L356 156 V378 A22 22 0 0 1 334 400 H178 A22 22 0 0 1 156 378 V130 A22 22 0 0 1 178 108 Z"/>
+
+  <!-- Lipatan pojok -->
+  <path fill="#D9ECF8" stroke="#C9D6E2" stroke-width="5" stroke-linejoin="round"
+        d="M308 108 L308 156 L356 156 Z"/>
+
+  <!-- Badge Rp -->
+  <rect x="180" y="134" width="100" height="56" rx="16" fill="#0060AF"/>
+  <text x="230" y="163" text-anchor="middle" dominant-baseline="central"
+        font-family="Roboto, Arial, Helvetica, sans-serif" font-size="35" font-weight="800"
+        letter-spacing="-0.5" fill="#FFFFFF">Rp</text>
+
+  <!-- Garis rincian -->
+  <g stroke="#C9D6E2" stroke-width="12" stroke-linecap="round">
+    <line x1="180" y1="224" x2="332" y2="224"/>
+    <line x1="180" y1="252" x2="308" y2="252"/>
+    <line x1="180" y1="280" x2="292" y2="280"/>
+    <line x1="180" y1="308" x2="252" y2="308"/>
+  </g>
+
+  <!-- Aksen grafik naik -->
+  <g fill="none" stroke="#2E8BCF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="184,368 228,350 254,358 332,324"/>
+    <polyline points="308,324 332,324 332,348"/>
+  </g>
+  <circle cx="184" cy="368" r="8.5" fill="#0060AF"/>
+</svg>

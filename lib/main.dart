@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'l10n/app_language.dart';
 import 'screens/main_shell.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -49,7 +50,7 @@ class _MyAppState extends State<MyApp> {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: buildAppTheme(),
-          home: MainShell(),
+          home: SplashGate(child: MainShell()),
         );
       },
     );
