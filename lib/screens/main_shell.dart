@@ -15,7 +15,7 @@ import '../models/transaction_category.dart';
 import '../models/transaction_receipt.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/receipt_sheet.dart';
+import '../widgets/transaction_toast.dart';
 import '../widgets/transfer_sheet.dart';
 import 'add_transaction_screen.dart';
 import 'history_screen.dart';
@@ -475,19 +475,31 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final type = isEdit
         ? (result.isIncome ? 'Pemasukan Diubah' : 'Pengeluaran Diubah')
         : (result.isIncome ? 'Pemasukan Dicatat' : 'Pengeluaran Dicatat');
+    final categoryName = result.isIncome
+        ? result.category
+        : expenseGroupOf(result.category);
+    final category = categoryByName(categoryName);
     final note = (result.note != null && result.note!.trim().isNotEmpty)
         ? '${result.title} • ${result.note}'
         : result.title;
-    await showReceiptSheet(
+    // Toast ringkas di bawah layar; struk lengkap tetap bisa dibuka lewat
+    // tombol "Lihat Detail" pada toast.
+    showTransactionToast(
       context,
       TransactionReceipt(
         reference: TransactionReceipt.generateReference(),
         type: type,
         amount: result.amount,
         dateTime: DateTime.now(),
-        source: result.isIncome ? result.category : 'Saldo Bulanan',
-        destination: result.isIncome ? 'Saldo Bulanan' : result.category,
+        source: result.isIncome ? categoryName : 'Saldo Bulanan',
+        destination: result.isIncome ? 'Saldo Bulanan' : categoryName,
         note: note,
+        icon: category.icon,
+        accentColor: category.color,
+        target: categoryName,
+        targetKind: result.isIncome
+            ? ReceiptTargetKind.incomeCategory
+            : ReceiptTargetKind.expenseCategory,
       ),
     );
   }
@@ -535,19 +547,27 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     ]);
     if (!mounted) return;
 
-    await showReceiptSheet(
+    final updatedPocket = _pockets.firstWhere(
+      (p) => p.id == pocket.id,
+      orElse: () => pocket.copyWith(balance: pocket.balance + deltaPocket),
+    );
+    showTransactionToast(
       context,
       TransactionReceipt(
         reference: TransactionReceipt.generateReference(),
         type: result.toPocket ? 'Pindah ke Tabungan' : 'Tarik dari Tabungan',
         amount: result.amount,
         dateTime: DateTime.now(),
-        source: result.toPocket ? 'Sisa Saldo' : pocket.name,
-        destination: result.toPocket ? pocket.name : 'Sisa Saldo',
+        source: result.toPocket ? 'Sisa Saldo' : updatedPocket.name,
+        destination: result.toPocket ? updatedPocket.name : 'Sisa Saldo',
         note: 'Sisa saldo kini ${_currency.format(_balance)} • '
-            '${pocket.name} ${_currency.format(
-              _pockets.firstWhere((p) => p.id == pocket.id).balance,
-            )}',
+            '${updatedPocket.name} ${_currency.format(updatedPocket.balance)}',
+        icon: updatedPocket.icon,
+        accentColor: updatedPocket.color,
+        target: updatedPocket.name,
+        targetKind: result.toPocket
+            ? ReceiptTargetKind.toPocket
+            : ReceiptTargetKind.fromPocket,
       ),
     );
   }

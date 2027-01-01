@@ -117,7 +117,7 @@ void main() {
     expect(prefs.getString('monthly_budgets'), isNull);
   });
 
-  testWidgets('Pengeluaran mengurangi sisa saldo dan memunculkan struk', (
+  testWidgets('Pengeluaran mengurangi sisa saldo dan memunculkan toast', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -151,11 +151,16 @@ void main() {
     await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
     expect(find.text('Pengeluaran Dicatat'), findsOneWidget);
+    expect(find.text('Rp 150.000 untuk kategori Makan'), findsOneWidget);
     expect(find.text('Rp 850.000'), findsWidgets);
 
-    // Struk digital langsung muncul sebagai pop-up modal (e-wallet style).
-    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
+    // Tombol "Lihat Detail" pada toast membuka struk digital lengkap.
+    await tester.tap(find.byKey(const Key('transaction_toast_detail')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipt_sheet')), findsOneWidget);
     expect(find.text('Berhasil'), findsOneWidget);
     expect(find.text('ID Transaksi'), findsOneWidget);
     expect(find.textContaining('TRX-'), findsOneWidget);
@@ -168,9 +173,9 @@ void main() {
     ).format(DateTime.now());
     expect(find.textContaining(todayLabel), findsWidgets);
 
-    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.tap(find.byKey(const Key('receipt_close_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(Key('receipt_sheet')), findsNothing);
+    expect(find.byKey(const Key('receipt_sheet')), findsNothing);
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('transactions') ?? '';
@@ -216,12 +221,11 @@ void main() {
     await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
     expect(find.text('Pengeluaran Diubah'), findsOneWidget);
+    expect(find.text('Rp 250.000 untuk kategori Makan'), findsOneWidget);
     expect(find.text('Makan malam'), findsWidgets);
     expect(find.text('Rp 750.000'), findsWidgets);
-
-    await tester.tap(find.byKey(Key('receipt_close_button')));
-    await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('transactions') ?? '';
@@ -305,12 +309,11 @@ void main() {
     await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
     expect(find.text('Pemasukan Dicatat'), findsOneWidget);
+    expect(find.text('Rp 200.000 dari kategori Gaji'), findsOneWidget);
     expect(find.text('Rp 1.200.000'), findsWidgets);
     expect(find.text('+Rp 200.000'), findsWidgets);
-
-    await tester.tap(find.byKey(Key('receipt_close_button')));
-    await tester.pumpAndSettle();
   });
 
   testWidgets('Beranda menampilkan Tabungan dan tombol Pindahkan Saldo', (
@@ -339,7 +342,7 @@ void main() {
     expect(find.byKey(Key('transfer_balance_button')), findsOneWidget);
   });
 
-  testWidgets('Pindahkan saldo memperbarui saldo dan menampilkan struk', (
+  testWidgets('Pindahkan saldo memperbarui saldo dan menampilkan toast', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -370,12 +373,19 @@ void main() {
     await tester.tap(find.byKey(Key('confirm_transfer_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
+    expect(find.text('Pindah ke Tabungan'), findsOneWidget);
+    expect(find.text('Rp 250.000 ke Dana Darurat'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('transaction_toast_detail')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipt_sheet')), findsOneWidget);
     expect(find.text('Pindah ke Tabungan'), findsOneWidget);
     expect(find.textContaining('TRX-'), findsOneWidget);
     expect(find.textContaining('WIB'), findsOneWidget);
 
-    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.tap(find.byKey(const Key('receipt_close_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('Rp 750.000'), findsWidgets);
@@ -433,7 +443,7 @@ void main() {
     expect(find.text('Rp 100.000'), findsWidgets);
   });
 
-  testWidgets('Struk transaksi muncul langsung dan bisa ditutup', (
+  testWidgets('Toast muncul setelah simpan dan struk bisa dibuka dari detail', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -462,12 +472,69 @@ void main() {
     await tester.tap(find.byKey(Key('save_transaction_button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(Key('receipt_sheet')), findsOneWidget);
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
+    expect(find.byKey(const Key('receipt_sheet')), findsNothing);
+    expect(find.text('Pengeluaran Dicatat'), findsOneWidget);
+    expect(find.text('Rp 10.000 untuk kategori Makan'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('transaction_toast_detail')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipt_sheet')), findsOneWidget);
     expect(find.text('Uji struk'), findsWidgets);
 
-    await tester.tap(find.byKey(Key('receipt_close_button')));
+    await tester.tap(find.byKey(const Key('receipt_close_button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(Key('receipt_sheet')), findsNothing);
+    expect(find.byKey(const Key('receipt_sheet')), findsNothing);
+  });
+
+  testWidgets('Tarik dari tabungan menampilkan toast dengan nama tabungan', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    SharedPreferences.setMockInitialValues({
+      'transactions': jsonEncode([
+        _tx(
+          id: 'seed-income',
+          title: 'Uang bulanan',
+          amount: 1000000,
+          isIncome: true,
+          category: 'Gaji',
+        ),
+      ]),
+      'pocket_balances': jsonEncode([
+        {'id': 'dana_darurat', 'name': 'Dana Darurat', 'balance': 300000.0},
+        {'id': 'tabungan_utama', 'name': 'Tabungan Utama', 'balance': 0.0},
+      ]),
+    });
+
+    await tester.pumpWidget(MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('transfer_balance_button')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ke Saldo'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('transfer_amount_field')),
+      '100000',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_transfer_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('transaction_toast')), findsOneWidget);
+    expect(find.text('Tarik dari Tabungan'), findsOneWidget);
+    expect(find.text('Rp 100.000 dari Dana Darurat'), findsOneWidget);
+    expect(find.text('Rp 1.100.000'), findsWidgets);
+    expect(find.text('Rp 200.000'), findsWidgets);
+
+    final prefs = await SharedPreferences.getInstance();
+    final pockets = prefs.getString('pocket_balances') ?? '';
+    expect(pockets, contains('200000.0'));
+    final adjustments = prefs.getString('balance_adjustments') ?? '';
+    expect(adjustments, contains('100000'));
   });
 
   testWidgets('Koreksi sisa saldo menyesuaikan tanpa mengubah transaksi', (

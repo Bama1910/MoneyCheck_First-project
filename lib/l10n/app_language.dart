@@ -251,6 +251,12 @@ const Map<String, String> _translations = {
   'English': 'English',
   'Bahasa diperbarui': 'Language updated',
 
+  // Toast ringkasan transaksi
+  'untuk kategori': 'for',
+  'dari kategori': 'from',
+  'ke': 'to',
+  'dari': 'from',
+
   // Struk
   'Jenis': 'Type',
   'Tanggal & Waktu': 'Date & Time',
